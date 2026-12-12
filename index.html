@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e1f22">
+<meta name="theme-color" content="#0b0b0d">
 <title>Sala de Telas</title>
 <style>
-  :root{--fundo:#313338;--painel:#2b2d31;--escuro:#1e1f22;--borda:#3f4147;--texto:#f2f3f5;--fraco:#a5a8af;--destaque:#5865f2;--perigo:#da373c;--ok:#23a55a}
+  :root{--fundo:#1a1a1e;--painel:#121214;--escuro:#0b0b0d;--borda:#2a2a30;--texto:#f2f3f5;--fraco:#a5a8af;--destaque:#5865f2;--perigo:#da373c;--ok:#23a55a}
   *{box-sizing:border-box;margin:0;padding:0;border-radius:0}
   body{font-family:"gg sans","Noto Sans",system-ui,Segoe UI,Roboto,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh;font-size:15px;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
@@ -74,7 +74,7 @@
   #barra button.ativo{background:#248046}
   #barra button.perigo{background:var(--perigo)}
   #barra select{width:auto;background:var(--painel)}
-  #btnPessoas{display:none}
+  #barra #btnPessoas{display:none}
   .bolha{background:var(--perigo);padding:0 6px;margin-left:6px;font-size:12px;animation:pulsar 1s infinite}
 
   #boasvindas{position:fixed;inset:0;z-index:30;background:var(--escuro);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-size:22px;font-weight:700;pointer-events:none;animation:sumir 1.6s forwards}
@@ -83,15 +83,65 @@
   #janela .caixa{max-height:90dvh;overflow:auto}
   #janela .caixa>button{margin-top:8px}
 
+  svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .bichos{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+  .bichos button{padding:0;aspect-ratio:1;background:var(--escuro);font-size:22px;line-height:1;border:2px solid transparent}
+  .bichos button.sel{border-color:#fff}
+  .avatar{font-size:19px}
+  .previa .avatar{font-size:42px}
+  #boasvindas .avatar{font-size:56px}
+
+  .sala{grid-template-columns:270px 1fr}
+  aside{display:flex;flex-direction:column;padding:0;overflow:hidden;border-right:1px solid var(--borda)}
+  .rolagem{flex:1;overflow:auto;padding:10px 8px;min-height:0}
+  .titulo{display:flex;align-items:center;justify-content:space-between}
+  .titulo button{background:none;padding:0 8px;font-size:20px;color:var(--fraco)}
+  #novaSala{display:flex;gap:6px;padding:0 4px 8px}
+  #novaSala input{padding:7px;min-width:0}
+  .canal{margin-bottom:4px}
+  .canal .cab{display:flex;align-items:center}
+  .canal .entrar{flex:1;min-width:0;display:flex;gap:8px;align-items:center;background:none;color:var(--fraco);padding:8px;text-align:left;border-radius:8px}
+  .canal .entrar:hover:not(:disabled){background:#1f1f24;filter:none}
+  .canal.atual .entrar{background:#26262c;color:var(--texto)}
+  .canal.atual .entrar .ic{color:var(--ok)}
+  .canal .apagar{background:none;color:var(--fraco);padding:6px 10px}
+  .membros{padding-left:20px}
+  .membros .avatar{width:28px;height:28px;font-size:17px}
+  .membros .linha{border-radius:8px}
+  .membros .acoes{padding-left:44px}
+  .conectado{margin:8px;padding:10px;background:#1b1b1f;border:1px solid var(--borda);border-radius:10px;display:flex;gap:10px;align-items:center}
+  .conectado div{min-width:0}
+  .conectado b{display:block;color:var(--ok);font-size:14px}
+  .conectado small{display:block;color:var(--fraco);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  #barra{position:relative;gap:12px;background:var(--fundo)}
+  .grupo{display:flex;gap:4px;padding:5px;background:#0d0d10;border:1px solid var(--borda);border-radius:14px}
+  #barra button{background:none;width:48px;min-height:42px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;position:relative}
+  #barra button:hover:not(:disabled){background:#26262c;filter:none}
+  #barra button.seta{width:26px}
+  #barra button.seta .ic{width:16px;height:16px}
+  #barra button.ativo{background:#1d3b29;color:#4ade80}
+  #barra button.cortado{background:#3a1a1d;color:#ff7a80}
+  #barra #btnSair{width:66px;min-height:52px;background:var(--perigo);border-radius:14px}
+  #barra #btnSair:hover{background:#b92f34}
+  .bolha{position:absolute;top:0;right:0;margin:0;border-radius:9px;font-size:11px}
+  .menu{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);width:min(280px,92vw);max-height:60vh;overflow:auto;padding:8px;background:#0d0d10;border:1px solid var(--borda);border-radius:12px;z-index:15;animation:menu .15s ease-out}
+  .menu label{margin:4px 4px 6px}
+  #barra .menu button{width:100%;justify-content:flex-start;padding:0 10px;text-align:left}
+  .menu select{border-radius:8px;margin-bottom:6px}
+  @keyframes menu{from{opacity:0}}
+
   @media(max-width:760px){
     .sala{grid-template-columns:1fr}
     #telas{grid-template-columns:1fr;padding:6px}
-    aside{position:absolute;inset:0 0 0 auto;width:min(300px,88%);z-index:10;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:-8px 0 24px #0008}
+    aside{position:absolute;inset:0 auto 0 0;width:min(300px,88%);z-index:10;transform:translateX(-100%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:8px 0 24px #0008}
     aside.aberto{transform:none;visibility:visible}
-    #btnPessoas{display:inline-block}
-    #barra{gap:4px;padding-left:4px;padding-right:4px}
-    #barra button,#barra select{flex:1;min-width:0;padding:6px 2px;font-size:12px}
-    #barra select{flex:1.3;padding:0}
+    #barra #btnPessoas{display:flex}
+    #barra{gap:6px;padding-left:6px;padding-right:6px}
+    .grupo{padding:3px;gap:2px}
+    #barra button{width:40px}
+    #barra button.seta{width:22px}
+    #barra #btnSair{width:46px}
     .acoes button,.linha{min-height:40px}
   }
   @keyframes subir{from{opacity:0;transform:translateY(24px)}}
@@ -106,6 +156,19 @@
 </head>
 <body>
 
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8M4 3l16 18"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-tela" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 14V8M9 10.500l3-3 3 3"/></symbol>
+  <symbol id="i-fone" viewBox="0 0 24 24"><path d="M4 18v-6a8 8 0 0 1 16 0v6"/><rect x="3" y="14" width="4" height="7" rx="1.500"/><rect x="17" y="14" width="4" height="7" rx="1.500"/></symbol>
+  <symbol id="i-fone-off" viewBox="0 0 24 24"><path d="M4 18v-6a8 8 0 0 1 16 0v6M3 3l18 18"/><rect x="3" y="14" width="4" height="7" rx="1.500"/><rect x="17" y="14" width="4" height="7" rx="1.500"/></symbol>
+  <symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14a6 6 0 0 1 3.500 6"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h.010M12 12h.010M19 12h.010" stroke-width="3.500"/></symbol>
+  <symbol id="i-desligar" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 8c-4 0-7.500 1.300-10 3.600-.600.600-.600 1.500 0 2.100l2 2c.500.500 1.300.600 1.900.200l2.300-1.500c.500-.300.700-.800.700-1.300v-1.700c2-.600 4.200-.600 6.200 0v1.700c0 .500.300 1 .700 1.300l2.300 1.500c.600.400 1.400.300 1.900-.200l2-2c.600-.600.600-1.500 0-2.100C19.500 9.300 16 8 12 8z"/></symbol>
+  <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></symbol>
+</svg>
+
 <!-- ENTRADA -->
 <section id="entrada" class="centro">
   <div class="caixa">
@@ -114,6 +177,8 @@
     <div class="previa"><div class="avatar" id="previa">?</div></div>
     <label for="nick">Seu nick</label>
     <input type="text" id="nick" maxlength="20" placeholder="Ex.: joaozinho" autocomplete="off">
+    <label>Seu bichinho</label>
+    <div class="bichos" id="bichos"></div>
     <label>Cor do perfil</label>
     <div class="cores" id="cores"><input type="color" id="corLivre" value="#6c7cff" title="Outra cor"></div>
     <div id="campoSenha" hidden>
@@ -143,24 +208,39 @@
   </header>
   <div id="banner" hidden></div>
   <div class="sala">
-    <main id="telas"><div class="vazio" id="vazio">Ninguém está transmitindo ainda.</div></main>
     <aside id="lateral">
-      <div id="pedidos" hidden><h2>Querendo entrar</h2><div id="listaPedidos"></div></div>
-      <h2>Na sala</h2>
-      <div id="listaPessoas"></div>
+      <div class="rolagem">
+        <div id="pedidos" hidden><h2>Querendo entrar</h2><div id="listaPedidos"></div></div>
+        <h2 class="titulo">Salas <button id="btnNovaSala" title="Criar sala" hidden>+</button></h2>
+        <form id="novaSala" hidden><input type="text" id="nomeSala" maxlength="24" placeholder="Nome da sala"><button class="mini">Criar</button></form>
+        <div id="listaSalas"></div>
+      </div>
+      <div class="conectado"><div id="meuAvatar"></div><div><b>Conectado</b><small id="ondeEstou"></small></div></div>
     </aside>
+    <main id="telas"><div class="vazio" id="vazio">Ninguém está transmitindo nesta sala.</div></main>
   </div>
   <nav id="barra">
-    <button id="btnMic">Falar</button>
-    <button id="btnTela">Transmitir tela</button>
-    <select id="qualidade" title="Qualidade da sua transmissão">
-      <option value="leve">Leve</option>
-      <option value="normal" selected>Normal</option>
-      <option value="alta">Alta</option>
-    </select>
-    <button id="btnPessoas">Pessoas</button>
-    <button id="btnSons">Sons: sim</button>
-    <button id="btnSair" class="perigo">Sair</button>
+    <div id="menuMic" class="menu" hidden></div>
+    <div id="menuMais" class="menu" hidden>
+      <label for="qualidade">Qualidade da sua transmissão</label>
+      <select id="qualidade">
+        <option value="leve">Leve (internet fraca)</option>
+        <option value="normal" selected>Normal</option>
+        <option value="alta">Alta</option>
+      </select>
+      <button id="btnSons">Sons do site: ligados</button>
+    </div>
+    <div class="grupo">
+      <button id="btnMic" class="cortado" title="Falar" aria-label="Falar"><svg class="ic"><use href="#i-mic-off"/></svg></button>
+      <button id="btnMicOpcoes" class="seta" title="Escolher microfone" aria-label="Escolher microfone"><svg class="ic"><use href="#i-seta"/></svg></button>
+      <button id="btnTela" title="Transmitir tela" aria-label="Transmitir tela"><svg class="ic"><use href="#i-tela"/></svg></button>
+    </div>
+    <div class="grupo">
+      <button id="btnFone" title="Silenciar tudo" aria-label="Silenciar tudo"><svg class="ic"><use href="#i-fone"/></svg></button>
+      <button id="btnPessoas" title="Salas e pessoas" aria-label="Salas e pessoas"><svg class="ic"><use href="#i-pessoas"/></svg></button>
+      <button id="btnMais" title="Mais opções" aria-label="Mais opções"><svg class="ic"><use href="#i-mais"/></svg></button>
+    </div>
+    <button id="btnSair" title="Sair" aria-label="Sair"><svg class="ic"><use href="#i-desligar"/></svg></button>
   </nav>
 </section>
 
@@ -207,6 +287,10 @@ const $ = id => document.getElementById(id);
 const ID_SALA = CONFIG.sala + "-v2";
 const CORES = ["#6c7cff","#e5484d","#30a46c","#f5a524","#d6409f","#00a2c7","#8e4ec6","#f76b15"];
 
+const BICHOS = ["🐶","🐱","🦊","🐼","🐸","🐵","🦁","🐯","🐨","🐰","🐻","🐷","🐧","🦉","🐙","🦄"];
+const bichoValido = b => BICHOS.includes(b) ? b : BICHOS[0];
+const SALA_PADRAO = { id: "geral", nome: "Geral" };
+
 // Meu estado
 let cor = CORES[0], modoAdm = false, eu = { nick: "", cor: "", chave: "" };
 let peer, meuId = null, conn = null, hub = null;
@@ -221,6 +305,8 @@ const vozEntrada = new Map(), telaEntrada = new Map();     // id -> {chamada, st
 const esperandoChamada = new Map();                        // chamada de alguém ainda fora da lista
 const meusEspectadores = new Set(), assistindo = new Set();
 const mutados = new Set(), abertos = new Set();
+let salas = [SALA_PADRAO], minhaSala = "geral", surdo = false, micAntesDoSurdo = false;
+let bicho = BICHOS[Math.floor(Math.random() * BICHOS.length)];
 
 // ---------- Utilidades ----------
 const limparNick = n => String(n || "").trim().slice(0, 20);
@@ -242,13 +328,23 @@ function el(tag, classe, texto) {
   if (texto !== undefined) e.textContent = texto;
   return e;
 }
+function icone(nome) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  s.setAttribute("class", "ic"); u.setAttribute("href", "#i-" + nome); s.append(u);
+  return s;
+}
+function mudarBotao(id, nome, classe, titulo) {
+  const b = $(id);
+  b.querySelector("use").setAttribute("href", "#i-" + nome);
+  b.className = classe; b.title = titulo; b.setAttribute("aria-label", titulo);
+}
 function botao(texto, classe, acao) {
   const b = el("button", "mini " + classe, texto);
   b.onclick = acao;
   return b;
 }
 function avatar(p) {
-  const a = el("div", "avatar", (p.nick[0] || "?").toUpperCase());
+  const a = el("div", "avatar", p.bicho);
   a.style.background = p.cor;
   return a;
 }
@@ -298,8 +394,14 @@ function som(nome) {
 // ---------- Tela de entrada ----------
 function atualizarPrevia() {
   $("previa").style.background = cor;
-  $("previa").textContent = (limparNick($("nick").value)[0] || "?").toUpperCase();
+  $("previa").textContent = bicho;
+  document.querySelectorAll("#bichos button").forEach(b => b.classList.toggle("sel", b.textContent === bicho));
   document.querySelectorAll(".cor").forEach(b => b.classList.toggle("sel", b.dataset.cor === cor));
+}
+for (const x of BICHOS) {
+  const b = el("button", "", x);
+  b.onclick = () => { bicho = x; atualizarPrevia(); ligarAudio(); som("clique"); };
+  $("bichos").append(b);
 }
 for (const c of CORES) {
   const b = el("button", "cor");
@@ -312,8 +414,9 @@ $("nick").oninput = atualizarPrevia;
 try {
   $("nick").value = localStorage.getItem("nick") || "";
   cor = corValida(localStorage.getItem("cor"));
+  if (BICHOS.includes(localStorage.getItem("bicho"))) bicho = localStorage.getItem("bicho");
   comSons = localStorage.getItem("sons") !== "nao";
-  $("btnSons").textContent = comSons ? "Sons: sim" : "Sons: não";
+  $("btnSons").textContent = "Sons do site: " + (comSons ? "ligados" : "desligados");
 } catch {}
 atualizarPrevia();
 
@@ -331,8 +434,8 @@ $("btnEntrar").onclick = async () => {
   if (typeof Peer === "undefined") return erro("Não carregou a biblioteca. Recarregue a página.");
   ligarAudio();
   erro("");
-  try { localStorage.setItem("nick", nick); localStorage.setItem("cor", cor); } catch {}
-  eu = { nick, cor, chave: "" };
+  try { localStorage.setItem("nick", nick); localStorage.setItem("cor", cor); localStorage.setItem("bicho", bicho); } catch {}
+  eu = { nick, cor, bicho, chave: "" };
   if (modoAdm) {
     $("btnEntrar").disabled = true;
     const chave = await derivarChave($("senha").value);
@@ -354,15 +457,18 @@ function criarCentral(estado, aoAbrir, aoFalhar) {
   const online = new Map();   // id -> {conn, nick, cor, aprovado, aoVivo, mudo, visto}
   const aprovados = new Map(Object.entries(estado?.aprovados || {})); // id -> {admin}
   let aberta = false, fechando = false, relogio;
+  let listaDeSalas = estado?.salas?.length ? estado.salas : [SALA_PADRAO];
+  const salaValida = id => listaDeSalas.some(x => x.id === id) ? id : "geral";
 
   // Quem já estava na sala continua na lista por 15s enquanto reconecta (voz e tela não caem na troca de ADM)
   for (const x of estado?.membros || [])
-    online.set(x.id, { conn: null, nick: x.nick, cor: x.cor, aprovado: true, aoVivo: x.aoVivo, mudo: x.mudo, visto: Date.now() - 30000 });
+    online.set(x.id, { conn: null, nick: x.nick, cor: x.cor, bicho: x.bicho, sala: x.sala, aprovado: true, aoVivo: x.aoVivo, mudo: x.mudo, visto: Date.now() - 30000 });
 
   const foto = () => ({
     aprovados: Object.fromEntries(aprovados),
+    salas: listaDeSalas,
     membros: [...online].filter(([id, m]) => m.aprovado && id !== meuId)
-      .map(([id, m]) => ({ id, nick: m.nick, cor: m.cor, aoVivo: m.aoVivo, mudo: m.mudo }))
+      .map(([id, m]) => ({ id, nick: m.nick, cor: m.cor, bicho: m.bicho, sala: m.sala, aoVivo: m.aoVivo, mudo: m.mudo }))
   });
 
   const salvar = () => {
@@ -374,12 +480,12 @@ function criarCentral(estado, aoAbrir, aoFalhar) {
     if (fechando) return; // fechando a central: não manda lista pela metade
     const lista = [], fila = [];
     for (const [id, m] of online) {
-      if (m.aprovado) lista.push({ id, nick: m.nick, cor: m.cor, admin: ehAdm(id), dono: id === meuId, aoVivo: m.aoVivo, mudo: m.mudo });
-      else fila.push({ id, nick: m.nick, cor: m.cor });
+      if (m.aprovado) lista.push({ id, nick: m.nick, cor: m.cor, bicho: m.bicho, sala: m.sala, admin: ehAdm(id), dono: id === meuId, aoVivo: m.aoVivo, mudo: m.mudo });
+      else fila.push({ id, nick: m.nick, cor: m.cor, bicho: m.bicho });
     }
     for (const [id, m] of online) {
       if (!m.aprovado) continue;
-      enviar(m.conn, { t: "lista", lista });
+      enviar(m.conn, { t: "lista", lista, salas: listaDeSalas });
       if (ehAdm(id)) enviar(m.conn, { t: "admin", pendentes: fila, estado: foto() });
     }
     salvar();
@@ -403,7 +509,7 @@ function criarCentral(estado, aoAbrir, aoFalhar) {
       const nick = limparNick(msg.nick);
       if (!nick || (!m && online.size > 30)) return c.close();
       if (msg.chave && await sha256(String(msg.chave)) === CONFIG.senhaHash) aprovados.set(id, { admin: true });
-      m = { conn: c, nick, cor: corValida(msg.cor), aprovado: aprovados.has(id), aoVivo: !!msg.aoVivo, mudo: msg.mudo !== false, visto: Date.now() };
+      m = { conn: c, nick, cor: corValida(msg.cor), bicho: bichoValido(msg.bicho), sala: salaValida(msg.sala), aprovado: aprovados.has(id), aoVivo: !!msg.aoVivo, mudo: msg.mudo !== false, visto: Date.now() };
       online.set(id, m);
       if (m.aprovado) enviar(c, { t: "aprovado" });
       return publicar();
@@ -414,6 +520,20 @@ function criarCentral(estado, aoAbrir, aoFalhar) {
     if (!m.aprovado) return;
 
     if (msg.t === "status") { m.aoVivo = !!msg.aoVivo; m.mudo = !!msg.mudo; publicar(); }
+    else if (msg.t === "sala") { m.sala = salaValida(msg.sala); m.aoVivo = false; publicar(); }
+    else if (msg.t === "criarSala" && ehAdm(id)) {
+      const nome = String(msg.nome || "").trim().slice(0, 24);
+      if (!nome || listaDeSalas.length >= 10) return;
+      const nova = { id: "s" + Date.now().toString(36), nome };
+      listaDeSalas = [...listaDeSalas, nova];
+      m.sala = nova.id; m.aoVivo = false;
+      publicar();
+    }
+    else if (msg.t === "apagarSala" && ehAdm(id) && msg.sala !== "geral") {
+      listaDeSalas = listaDeSalas.filter(x => x.id !== msg.sala);
+      for (const x of online.values()) if (x.sala === msg.sala) { x.sala = "geral"; x.aoVivo = false; }
+      publicar();
+    }
     else if (msg.t === "assistir") enviar(online.get(msg.alvo)?.conn, { t: "espectador", id, quer: !!msg.quer });
     else if (msg.t === "cmd" && ehAdm(id)) comando(id, msg.acao, msg.alvo);
   }
@@ -510,7 +630,7 @@ function conectar() {
   conn = c;
   c.on("open", () => {
     ultimoSinal = Date.now();
-    enviar(c, { t: "oi", nick: eu.nick, cor: eu.cor, chave: eu.chave, aoVivo: !!minhaTela, mudo: !microLigado });
+    enviar(c, { t: "oi", nick: eu.nick, cor: eu.cor, bicho: eu.bicho, sala: minhaSala, chave: eu.chave, aoVivo: !!minhaTela, mudo: !microLigado });
     if (!dentro) aviso("Aguardando o ADM", "Seu pedido foi enviado. Deixe esta página aberta.", true);
   });
   c.on("data", m => { if (conn === c) receber(m); });
@@ -569,7 +689,7 @@ function receber(m) {
     // refaz meus pedidos de "assistir" depois de reconectar
     for (const id of assistindo) enviar(conn, { t: "assistir", alvo: id, quer: true });
   }
-  else if (m.t === "lista") atualizarLista(m.lista);
+  else if (m.t === "lista") atualizarLista(m.lista, m.salas);
   else if (m.t === "admin") {
     if (m.pendentes.some(p => !pendentes.some(a => a.id === p.id))) som("pedido");
     pendentes = m.pendentes; copiaEstado = m.estado;
@@ -594,45 +714,63 @@ function entrouNaSala() {
   document.body.append(b);
   setTimeout(() => b.remove(), 1700);
   som("entrou");
+  $("meuAvatar").replaceChildren(avatar(eu));
   if (!navigator.mediaDevices?.getDisplayMedia) {
     $("btnTela").disabled = true;
-    $("btnTela").textContent = "Tela: só no PC";
-    $("qualidade").hidden = true;
+    $("btnTela").title = "Transmitir tela só funciona no computador";
   }
 }
 
 const enviarStatus = () => enviar(conn, { t: "status", aoVivo: !!minhaTela, mudo: !microLigado });
 const comando = (acao, alvo) => { enviar(conn, { t: "cmd", acao, alvo }); som("clique"); };
 
-// ---------- Lista de pessoas ----------
-function atualizarLista(lista) {
+// ---------- Salas e pessoas ----------
+// quem está na mesma sala que eu (só com eles troco voz e tela)
+const naMinhaSala = id => membros.some(p => p.id === id && p.sala === minhaSala);
+
+function atualizarLista(lista, novasSalas) {
   const antes = new Map(membros.map(p => [p.id, p]));
   const agora = new Map(lista.map(p => [p.id, p]));
+  const salaAntes = minhaSala;
+  const comigoAntes = membros.filter(p => p.sala === salaAntes && p.id !== meuId).map(p => p.id);
   membros = lista;
+  salas = novasSalas || salas;
+  minhaSala = agora.get(meuId)?.sala || "geral";
 
-  if (antes.size) {
-    if (lista.some(p => !antes.has(p.id) && p.id !== meuId)) som("entrou");
-    else if ([...antes.keys()].some(id => !agora.has(id))) som("saiu");
-    if (lista.some(p => p.aoVivo && p.id !== meuId && antes.has(p.id) && !antes.get(p.id).aoVivo)) som("aovivo");
+  // mudei de sala (ou a minha foi apagada): para a transmissão
+  if (minhaSala !== salaAntes) { pararTela(); som("ligou"); }
+  else if (antes.size) {
+    const comigo = lista.filter(p => p.sala === minhaSala && p.id !== meuId);
+    if (comigo.some(p => !comigoAntes.includes(p.id))) som("entrou");
+    else if (comigoAntes.some(id => !comigo.some(p => p.id === id))) som("saiu");
+    if (comigo.some(p => p.aoVivo && antes.has(p.id) && !antes.get(p.id).aoVivo)) som("aovivo");
   }
   souAdm = !!agora.get(meuId)?.admin;
   souDono = !!hub;
   if (!souAdm) { pendentes = []; copiaEstado = null; desenharPedidos(); }
 
-  for (const [id, p] of antes) {
-    const n = agora.get(id);
-    if (!n) {
-      fecharEntrada(vozEntrada, id); fecharSaida(vozSaida, id); fecharSaida(telaSaida, id);
-      meusEspectadores.delete(id); mutados.delete(id); abertos.delete(id);
-    }
-    if (!n || (p.aoVivo && !n.aoVivo)) { fecharEntrada(telaEntrada, id); assistindo.delete(id); }
+  for (const id of new Set([...vozSaida.keys(), ...telaSaida.keys(), ...meusEspectadores])) {
+    if (naMinhaSala(id)) continue;
+    fecharSaida(vozSaida, id); fecharSaida(telaSaida, id); meusEspectadores.delete(id);
   }
-  for (const [chave, chamada] of esperandoChamada)
-    if (agora.has(chamada.peer)) { esperandoChamada.delete(chave); atender(chamada); }
+  for (const id of [...vozEntrada.keys()]) if (!naMinhaSala(id)) fecharEntrada(vozEntrada, id);
+  for (const id of new Set([...telaEntrada.keys(), ...assistindo]))
+    if (!naMinhaSala(id) || !agora.get(id).aoVivo) { fecharEntrada(telaEntrada, id); assistindo.delete(id); }
+  for (const [id] of antes) if (!agora.has(id)) { mutados.delete(id); abertos.delete(id); }
+  for (const [chave, chamada] of esperandoChamada) {
+    if (naMinhaSala(chamada.peer)) { esperandoChamada.delete(chave); atender(chamada); }
+    else if (!agora.has(chamada.peer)) esperandoChamada.delete(chave);
+  }
 
   chamarQuemFalta();
   desenharPessoas();
   desenharTelas();
+}
+
+function entrarNaSala(id) {
+  $("lateral").classList.remove("aberto");
+  if (id === minhaSala) return;
+  enviar(conn, { t: "sala", sala: id });
 }
 
 // Atualiza a lista sem recriar quem já estava (assim a animação só roda em quem entra)
@@ -649,38 +787,61 @@ function sincronizar(caixa, itens, criar, atualizar) {
 
 function desenharPessoas() {
   $("contagem").textContent = `(${membros.length})`;
-  sincronizar($("listaPessoas"), membros, () => {
-    const d = el("div", "pessoa");
-    d.append(el("button", "linha"), el("div", "acoes"));
-    return d;
-  }, (d, p) => {
-    const linha = d.firstChild, acoes = d.lastChild, meu = p.id === meuId;
-    linha.replaceChildren(avatar(p), el("span", "nome", p.nick + (meu ? " (você)" : "")));
-    if (p.admin) linha.append(el("span", "tag adm", "ADM"));
-    if (p.aoVivo) linha.append(el("span", "tag vivo", "AO VIVO"));
-    if (mutados.has(p.id)) linha.append(el("span", "tag", "SILENCIADO"));
-    else if (p.mudo) linha.append(el("span", "tag", "MUDO"));
-    linha.onclick = () => { abertos.has(p.id) ? abertos.delete(p.id) : abertos.add(p.id); desenharPessoas(); };
+  $("btnNovaSala").hidden = !souAdm;
+  if (!souAdm) $("novaSala").hidden = true;
+  $("ondeEstou").textContent = (salas.find(x => x.id === minhaSala)?.nome || "") + " / " + eu.nick;
 
-    const botoes = [];
-    if (!meu) {
-      botoes.push(botao(mutados.has(p.id) ? "Ouvir de novo" : "Silenciar para mim", "sec", () => silenciar(p.id)));
-      if (souAdm && !p.dono) {
-        botoes.push(botao(p.admin ? "Tirar ADM" : "Tornar ADM", "", () => comando(p.admin ? "rebaixar" : "promover", p.id)));
-        botoes.push(botao("Remover", "perigo", () => comando("remover", p.id)));
-      }
-    }
-    acoes.replaceChildren(...botoes);
-    acoes.hidden = !abertos.has(p.id) || !botoes.length;
+  sincronizar($("listaSalas"), salas, s => {
+    const d = el("div", "canal"), cab = el("div", "cab"), entrar = el("button", "entrar");
+    entrar.append(icone("som"), el("span", "nome", s.nome));
+    entrar.onclick = () => entrarNaSala(s.id);
+    const apagar = el("button", "apagar", "✕");
+    apagar.title = "Apagar sala";
+    apagar.onclick = () => { if (confirm("Apagar a sala " + s.nome + "?")) enviar(conn, { t: "apagarSala", sala: s.id }); };
+    cab.append(entrar, apagar);
+    d.append(cab, el("div", "membros"));
+    return d;
+  }, (d, s) => {
+    d.classList.toggle("atual", s.id === minhaSala);
+    d.querySelector(".apagar").hidden = !souAdm || s.id === "geral";
+    sincronizar(d.lastChild, membros.filter(p => p.sala === s.id), () => {
+      const item = el("div", "pessoa");
+      item.append(el("button", "linha"), el("div", "acoes"));
+      return item;
+    }, desenharPessoa);
   });
+}
+
+function desenharPessoa(d, p) {
+  const linha = d.firstChild, acoes = d.lastChild, meu = p.id === meuId;
+  linha.replaceChildren(avatar(p), el("span", "nome", p.nick + (meu ? " (você)" : "")));
+  if (p.admin) linha.append(el("span", "tag adm", "ADM"));
+  if (p.aoVivo) linha.append(el("span", "tag vivo", "AO VIVO"));
+  if (mutados.has(p.id)) linha.append(el("span", "tag", "SILENCIADO"));
+  else if (p.mudo) linha.append(icone("mic-off"));
+  linha.onclick = () => { abertos.has(p.id) ? abertos.delete(p.id) : abertos.add(p.id); desenharPessoas(); };
+
+  const botoes = [];
+  if (!meu) {
+    botoes.push(botao(mutados.has(p.id) ? "Ouvir de novo" : "Silenciar para mim", "sec", () => silenciar(p.id)));
+    if (souAdm && !p.dono) {
+      botoes.push(botao(p.admin ? "Tirar ADM" : "Tornar ADM", "", () => comando(p.admin ? "rebaixar" : "promover", p.id)));
+      botoes.push(botao("Remover", "perigo", () => comando("remover", p.id)));
+    }
+  }
+  acoes.replaceChildren(...botoes);
+  acoes.hidden = !abertos.has(p.id) || !botoes.length;
+}
+
+// aplica "silenciar" e "silenciar tudo" em todos os sons recebidos
+function aplicarSom() {
+  for (const [id, v] of vozEntrada) if (v.audio) v.audio.muted = surdo || mutados.has(id);
+  for (const [id, t] of telaEntrada) if (t.video) t.video.muted = surdo || mutados.has(id) || !!t.semSom;
 }
 
 function silenciar(id) {
   mutados.has(id) ? mutados.delete(id) : mutados.add(id);
-  const v = vozEntrada.get(id);
-  if (v?.audio) v.audio.muted = mutados.has(id);
-  const video = telaEntrada.get(id)?.video;
-  if (video) video.muted = mutados.has(id);
+  aplicarSom();
   som("mutou");
   desenharPessoas(); desenharTelas();
 }
@@ -696,14 +857,15 @@ function desenharPedidos() {
     d.append(linha, acoes);
     return d;
   }, () => {});
-  $("btnPessoas").replaceChildren("Pessoas", ...(pendentes.length ? [el("span", "bolha", pendentes.length)] : []));
+  $("btnPessoas").querySelector(".bolha")?.remove();
+  if (pendentes.length) $("btnPessoas").append(el("span", "bolha", pendentes.length));
   document.title = pendentes.length ? `(${pendentes.length}) Sala de Telas` : "Sala de Telas";
 }
 
 // ---------- Voz e tela ----------
 function chamarQuemFalta() {
   for (const p of membros) {
-    if (p.id === meuId) continue;
+    if (p.id === meuId || p.sala !== minhaSala) continue;
     if (micro && !vozSaida.has(p.id)) vozSaida.set(p.id, peer.call(p.id, micro, { metadata: { tipo: "voz" } }));
     if (minhaTela && meusEspectadores.has(p.id) && !telaSaida.has(p.id)) {
       const c = peer.call(p.id, minhaTela, { metadata: { tipo: "tela" } });
@@ -725,8 +887,8 @@ function fecharEntrada(mapa, id) {
 }
 
 function receberChamada(chamada) {
-  // só aceita mídia de quem está na sala
-  if (membros.some(p => p.id === chamada.peer)) atender(chamada);
+  // só aceita mídia de quem está na mesma sala
+  if (naMinhaSala(chamada.peer)) atender(chamada);
   else esperandoChamada.set(chamada.peer + chamada.metadata?.tipo, chamada);
 }
 
@@ -744,7 +906,7 @@ function atender(chamada) {
     if (tipo === "tela") return desenharTelas();
     item.audio ||= new Audio();
     item.audio.srcObject = s;
-    item.audio.muted = mutados.has(id);
+    item.audio.muted = surdo || mutados.has(id);
     tocar(item.audio);
     medir(id, s);
   });
@@ -780,7 +942,7 @@ function pararMedidor(id, mapa) {
 }
 setInterval(() => {
   if (!dentro || document.hidden) return;
-  for (const linha of $("listaPessoas").children) {
+  for (const linha of $("listaSalas").querySelectorAll(".pessoa")) {
     const id = linha.dataset.id, m = medidores.get(id);
     let falando = false;
     if (m && (id !== meuId || microLigado)) {
@@ -792,25 +954,68 @@ setInterval(() => {
 }, 150);
 
 // Microfone
-$("btnMic").onclick = async () => {
-  ligarAudio();
-  if (!micro) {
-    $("btnMic").disabled = true;
-    try {
-      micro = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    } catch {
-      return alert("Não consegui usar o microfone. Libere a permissão no navegador.");
-    } finally { $("btnMic").disabled = false; }
-    medir(meuId, micro);
-  }
-  microLigado = !microLigado;
-  micro.getAudioTracks()[0].enabled = microLigado;
-  $("btnMic").textContent = microLigado ? "Mutar" : "Desmutar";
-  $("btnMic").className = microLigado ? "ativo" : "perigo";
-  som(microLigado ? "ligou" : "mutou");
+const OPCOES_MIC = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+function mostrarMic() {
+  microLigado ? mudarBotao("btnMic", "mic", "ativo", "Mutar") : mudarBotao("btnMic", "mic-off", "cortado", "Falar");
+}
+async function ligarMicro() {
+  if (micro) return true;
+  $("btnMic").disabled = true;
+  try { micro = await navigator.mediaDevices.getUserMedia({ audio: OPCOES_MIC }); }
+  catch { alert("Não consegui usar o microfone. Libere a permissão no navegador."); return false; }
+  finally { $("btnMic").disabled = false; }
+  medir(meuId, micro);
+  return true;
+}
+function definirMic(ligado) {
+  microLigado = ligado;
+  micro?.getAudioTracks().forEach(t => t.enabled = ligado);
+  mostrarMic();
   chamarQuemFalta();
   enviarStatus();
+}
+$("btnMic").onclick = async () => {
+  ligarAudio();
+  if (!await ligarMicro()) return;
+  if (surdo) alternarFone(); // voltar a falar também volta a ouvir
+  definirMic(!microLigado);
+  som(microLigado ? "ligou" : "mutou");
 };
+
+function alternarFone() {
+  surdo = !surdo;
+  if (surdo) { micAntesDoSurdo = microLigado; if (microLigado) definirMic(false); }
+  else if (micAntesDoSurdo) { micAntesDoSurdo = false; definirMic(true); }
+  surdo ? mudarBotao("btnFone", "fone-off", "cortado", "Voltar a ouvir") : mudarBotao("btnFone", "fone", "", "Silenciar tudo");
+  aplicarSom(); desenharTelas();
+}
+$("btnFone").onclick = () => { ligarAudio(); alternarFone(); som("mutou"); };
+
+async function trocarMicro(deviceId) {
+  let novo;
+  try { novo = (await navigator.mediaDevices.getUserMedia({ audio: { ...OPCOES_MIC, deviceId: { exact: deviceId } } })).getAudioTracks()[0]; }
+  catch { return alert("Não consegui usar esse microfone."); }
+  const velho = micro.getAudioTracks()[0];
+  novo.enabled = microLigado;
+  for (const c of vozSaida.values())
+    c.peerConnection?.getSenders().find(s => s.track === velho)?.replaceTrack(novo);
+  micro.removeTrack(velho); velho.stop(); micro.addTrack(novo);
+  medir(meuId, micro);
+}
+
+function fecharMenus() { $("menuMic").hidden = true; $("menuMais").hidden = true; }
+$("btnMicOpcoes").onclick = async () => {
+  if (!$("menuMic").hidden) return fecharMenus();
+  fecharMenus(); ligarAudio();
+  if (!await ligarMicro()) return;
+  chamarQuemFalta();
+  const atual = micro.getAudioTracks()[0].getSettings().deviceId;
+  const lista = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+  $("menuMic").replaceChildren(el("label", "", "Microfone"), ...lista.map((d, i) =>
+    botao((d.deviceId === atual ? "✓ " : "") + (d.label || "Microfone " + (i + 1)), "", () => { fecharMenus(); trocarMicro(d.deviceId); })));
+  $("menuMic").hidden = false;
+};
+$("btnMais").onclick = () => { const abrir = $("menuMais").hidden; fecharMenus(); $("menuMais").hidden = !abrir; };
 
 // Qualidade: limita o envio para não travar
 async function aplicarQualidade(chamada, tentativa = 0) {
@@ -844,8 +1049,7 @@ async function transmitir() {
     });
   } catch { return; } // cancelou
   minhaTela.getVideoTracks()[0].onended = pararTela;
-  $("btnTela").textContent = "Parar tela";
-  $("btnTela").className = "perigo";
+  mudarBotao("btnTela", "tela", "ativo", "Parar transmissão");
   if (!minhaTela.getAudioTracks().length)
     banner("Sua tela está indo SEM o som do PC. Para enviar som, transmita de novo e marque o áudio."),
     setTimeout(() => { if (conn?.open) banner(""); }, 6000);
@@ -859,8 +1063,7 @@ function pararTela() {
   minhaTela = null;
   telaSaida.forEach(c => c.close());
   telaSaida.clear(); meusEspectadores.clear();
-  $("btnTela").textContent = "Transmitir tela";
-  $("btnTela").className = "";
+  mudarBotao("btnTela", "tela", "", "Transmitir tela");
   enviarStatus();
   desenharTelas();
 }
@@ -876,7 +1079,7 @@ function assistir(id, quer) {
 }
 
 function desenharTelas() {
-  const itens = membros.filter(p => p.id === meuId ? minhaTela : p.aoVivo);
+  const itens = membros.filter(p => p.sala === minhaSala && (p.id === meuId ? minhaTela : p.aoVivo));
   const area = $("telas");
   const caixa = new Map([...area.querySelectorAll(".tela")].map(e => [e.dataset.id, e]));
   for (const p of itens) {
@@ -893,14 +1096,14 @@ function desenharTelas() {
       if (!v) {
         v = el("video");
         v.autoplay = true; v.playsInline = true;
-        v.muted = meu || mutados.has(p.id);
+        v.muted = meu || surdo || mutados.has(p.id);
         d.replaceChildren(v);
       }
       if (v.srcObject !== stream) { v.srcObject = stream; tocar(v); }
       if (item) item.video = v;
       rodape.append(el("span", "", meu ? `Sua tela · ${meusEspectadores.size} assistindo` : p.nick));
       if (!meu) rodape.append(
-        botao(v.muted ? "Ativar som" : "Sem som", "", () => { v.muted = !v.muted; desenharTelas(); }),
+        botao(item.semSom || v.muted ? "Ativar som" : "Sem som", "", () => { item.semSom = !(item.semSom || v.muted); aplicarSom(); desenharTelas(); }),
         botao("Fechar", "", () => assistir(p.id, false)));
       rodape.append(botao("Tela cheia", "", () => (v.requestFullscreen || v.webkitEnterFullscreen)?.call(v)));
       d.querySelector(".rodape")?.remove();
@@ -919,11 +1122,19 @@ function desenharTelas() {
 }
 
 // ---------- Barra de baixo ----------
-$("btnPessoas").onclick = () => { $("lateral").classList.toggle("aberto"); som("clique"); };
-$("telas").onclick = () => $("lateral").classList.remove("aberto");
+$("btnPessoas").onclick = () => { fecharMenus(); $("lateral").classList.toggle("aberto"); som("clique"); };
+$("telas").onclick = () => { fecharMenus(); $("lateral").classList.remove("aberto"); };
+$("btnNovaSala").onclick = () => { $("novaSala").hidden = !$("novaSala").hidden; $("nomeSala").focus(); };
+$("novaSala").onsubmit = e => {
+  e.preventDefault();
+  const nome = $("nomeSala").value.trim();
+  if (!nome) return;
+  enviar(conn, { t: "criarSala", nome });
+  $("nomeSala").value = ""; $("novaSala").hidden = true;
+};
 $("btnSons").onclick = () => {
   comSons = !comSons;
-  $("btnSons").textContent = comSons ? "Sons: sim" : "Sons: não";
+  $("btnSons").textContent = "Sons do site: " + (comSons ? "ligados" : "desligados");
   try { localStorage.setItem("sons", comSons ? "sim" : "nao"); } catch {}
   ligarAudio(); som("clique");
 };
