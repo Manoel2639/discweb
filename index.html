@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala de Telas</title>
+<style>
+  :root{--fundo:#313338;--painel:#2b2d31;--escuro:#1e1f22;--borda:#3f4147;--texto:#f2f3f5;--fraco:#a5a8af;--destaque:#5865f2;--perigo:#da373c;--ok:#248046}
+  *{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+  body{font-family:"gg sans","Noto Sans",system-ui,Segoe UI,Roboto,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh;font-size:15px}
+  [hidden]{display:none!important}
+  button,input{font:inherit}
+  button{border:0;padding:9px 16px;background:var(--destaque);color:#fff;font-weight:500;cursor:pointer}
+  button:hover:not(:disabled){filter:brightness(1.12)}
+  button.sec{background:#4e5058} button.perigo{background:var(--perigo)} button.ok{background:var(--ok)}
+  button.mini{padding:4px 10px;font-size:13px}
+  button:disabled{opacity:.5;cursor:default}
+  input[type=text],input[type=password]{width:100%;padding:10px;border:0;background:var(--escuro);color:var(--texto);outline-offset:0}
+  input:focus-visible,button:focus-visible{outline:2px solid #00a8fc}
+  label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--fraco);margin:18px 0 8px}
+  .centro{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--escuro)}
+  .caixa{background:var(--fundo);padding:32px;width:100%;max-width:400px}
+  .centro input[type=text],.centro input[type=password]{background:var(--escuro)}
+  .caixa h1{font-size:22px;margin-bottom:6px}
+  .caixa p{color:var(--fraco);font-size:14px;line-height:1.5}
+  .caixa>button{width:100%;margin-top:20px}
+  .cores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .cor{width:30px;height:30px;padding:0;border:2px solid transparent}
+  .cor.sel{border-color:#fff;box-shadow:inset 0 0 0 2px var(--fundo)}
+  input[type=color]{width:30px;height:30px;border:1px dashed #fff;padding:2px;background:none;cursor:pointer}
+  input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  input[type=color]::-webkit-color-swatch{border:0;border-radius:0}
+  input[type=color]::-moz-color-swatch{border:0;border-radius:0}
+  .previa{display:flex;justify-content:center;margin-top:20px}
+  .avatar{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;text-shadow:0 1px 2px #0008}
+  .previa .avatar{width:72px;height:72px;font-size:30px}
+  .caixa>button.link{background:none;color:#00a8fc;margin-top:8px;font-size:14px}
+  .erro{color:#fa777c!important;margin-top:10px}
+  #sala{height:100vh;height:100dvh;display:flex;flex-direction:column}
+  #sala header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 16px;min-height:52px;border-bottom:1px solid var(--escuro)}
+  .sala{flex:1;min-height:0;display:grid;grid-template-columns:1fr 260px}
+  @media(max-width:760px){#sala{height:auto;min-height:100vh}.sala{grid-template-columns:1fr;align-content:start}}
+  #telas{display:grid;gap:8px;padding:8px;overflow:auto;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));align-content:start}
+  .tela{position:relative;background:#000;aspect-ratio:16/9}
+  .tela video{width:100%;height:100%;object-fit:contain;cursor:pointer}
+  .tela span{position:absolute;left:8px;bottom:8px;background:#000b;padding:4px 8px;font-size:13px;pointer-events:none}
+  .tela button{position:absolute;right:8px;bottom:8px;background:#000b;padding:4px 10px;font-size:13px}
+  .vazio{color:var(--fraco);text-align:center;padding:80px 20px;grid-column:1/-1}
+  aside{background:var(--painel);padding:12px 8px;overflow:auto}
+  aside h2{font-size:12px;color:var(--fraco);text-transform:uppercase;padding:4px 8px 8px}
+  .pessoa{display:flex;align-items:center;gap:10px;padding:5px 8px;flex-wrap:wrap}
+  .pessoa:hover{background:#35373c}
+  .pessoa .nome{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .aovivo{font-size:11px;background:var(--perigo);padding:2px 5px;font-weight:700}
+  #pedidos{border-bottom:1px solid var(--borda);margin-bottom:12px;padding-bottom:8px}
+</style>
+</head>
+<body>
+
+<!-- ENTRADA -->
+<section id="entrada" class="centro">
+  <div class="caixa">
+    <h1>Sala de Telas</h1>
+    <p>Só transmissão de tela com o som do computador, sem microfone. Escolha um nick e uma cor.</p>
+    <div class="previa"><div class="avatar" id="previa">?</div></div>
+    <label for="nick">Seu nick</label>
+    <input type="text" id="nick" maxlength="20" placeholder="Ex.: joaozinho" autocomplete="off">
+    <label>Cor do perfil</label>
+    <div class="cores" id="cores"><input type="color" id="corLivre" value="#6c7cff" title="Outra cor"></div>
+    <div id="campoSenha" hidden>
+      <label for="senha">Senha de ADM</label>
+      <input type="password" id="senha">
+    </div>
+    <p class="erro" id="erroEntrada" hidden></p>
+    <button id="btnEntrar">Pedir para entrar</button>
+    <button id="btnModo" class="link">Sou o ADM</button>
+  </div>
+</section>
+
+<!-- ESPERA -->
+<section id="espera" class="centro" hidden>
+  <div class="caixa">
+    <h1 id="esperaTitulo">Conectando...</h1>
+    <p id="esperaTexto"></p>
+    <button class="sec" onclick="location.reload()">Voltar</button>
+  </div>
+</section>
+
+<!-- SALA -->
+<section id="sala" hidden>
+  <header>
+    <strong>Sala de Telas <span id="contagem"></span></strong>
+    <div>
+      <button id="btnTransmitir">Transmitir minha tela</button>
+      <button class="sec" onclick="location.reload()">Sair</button>
+    </div>
+  </header>
+  <div class="sala">
+    <main id="telas"><div class="vazio" id="vazio">Ninguém está transmitindo ainda.</div></main>
+    <aside>
+      <div id="pedidos" hidden><h2>Querendo entrar</h2><div id="listaPedidos"></div></div>
+      <h2>Na sala</h2>
+      <div id="listaPessoas"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- GERADOR DE SENHA (abra o site com #senha no final do link) -->
+<section id="gerador" class="centro" hidden>
+  <div class="caixa">
+    <h1>Trocar senha do ADM</h1>
+    <p>Digite a nova senha (use uma longa), gere o código e cole em <b>senhaHash</b> no index.html. Depois publique o site de novo.</p>
+    <label for="novaSenha">Nova senha</label>
+    <input type="text" id="novaSenha">
+    <button id="btnGerar">Gerar código</button>
+    <label for="saida">Código</label>
+    <input type="text" id="saida" readonly onclick="this.select()">
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+// ===================== CONFIGURAÇÃO =====================
+const CONFIG = {
+  // Identificador único da sua sala (não use o mesmo em outro site)
+  sala: "telas-8a49115118c51e62",
+  // Código da senha do ADM (para trocar, abra o site com #senha no final)
+  senhaHash: "f21d16628d0b532f30bf095adecb108db976e3b1b4d5fa2e6436c3b89cce1d7d",
+  // Opções avançadas do PeerJS (deixe vazio). Aqui dá para colocar um servidor TURN.
+  peer: {}
+};
+// ========================================================
+
+const $ = id => document.getElementById(id);
+const ID_ADM = CONFIG.sala + "-adm";
+const CORES = ["#6c7cff","#e5484d","#30a46c","#f5a524","#d6409f","#00a2c7","#8e4ec6","#f76b15"];
+
+let cor = CORES[0], modoAdm = false, souAdm = false;
+let peer, meuId, conexaoAdm, minhaTela = null;
+let membros = [];                 // [{id, nick, cor, aoVivo}]
+const conexoes = new Map();       // ADM: id -> {conn, nick, cor, aprovado, aoVivo, visto}
+const enviando = new Map();       // id -> chamada com a minha tela
+const recebendo = new Map();      // id -> {chamada, stream}
+const aguardando = new Map();     // chamadas que chegaram antes da lista atualizar
+
+// ---------- Utilidades ----------
+const limparNick = n => String(n || "").trim().slice(0, 20);
+const corValida = c => /^#[0-9a-f]{6}$/i.test(c) ? c : CORES[0];
+const enviar = (conn, msg) => { if (conn && conn.open) conn.send(msg); };
+
+async function gerarHash(senha) {
+  const enc = new TextEncoder();
+  const chave = await crypto.subtle.importKey("raw", enc.encode(senha), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: enc.encode(CONFIG.sala), iterations: 310000 }, chave, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function tela(nome) {
+  for (const id of ["entrada", "espera", "sala", "gerador"]) $(id).hidden = id !== nome;
+}
+function aviso(titulo, texto) {
+  $("esperaTitulo").textContent = titulo;
+  $("esperaTexto").textContent = texto;
+  tela("espera");
+}
+function erro(texto) {
+  $("erroEntrada").textContent = texto;
+  $("erroEntrada").hidden = !texto;
+}
+function avatar(p) {
+  const a = document.createElement("div");
+  a.className = "avatar";
+  a.style.background = p.cor;
+  a.textContent = (p.nick[0] || "?").toUpperCase();
+  return a;
+}
+function botao(texto, classe, acao) {
+  const b = document.createElement("button");
+  b.textContent = texto; b.className = "mini " + classe; b.onclick = acao;
+  return b;
+}
+
+// ---------- Tela de entrada ----------
+function atualizarPrevia() {
+  $("previa").style.background = cor;
+  $("previa").textContent = (limparNick($("nick").value)[0] || "?").toUpperCase();
+  document.querySelectorAll(".cor").forEach(b => b.classList.toggle("sel", b.dataset.cor === cor));
+}
+for (const c of CORES) {
+  const b = document.createElement("button");
+  b.className = "cor"; b.style.background = c; b.dataset.cor = c; b.title = c;
+  b.onclick = () => { cor = c; atualizarPrevia(); };
+  $("cores").insertBefore(b, $("corLivre"));
+}
+$("corLivre").oninput = e => { cor = e.target.value; atualizarPrevia(); };
+$("nick").oninput = atualizarPrevia;
+try {
+  $("nick").value = localStorage.getItem("nick") || "";
+  cor = corValida(localStorage.getItem("cor"));
+} catch {}
+atualizarPrevia();
+
+$("btnModo").onclick = () => {
+  modoAdm = !modoAdm;
+  $("campoSenha").hidden = !modoAdm;
+  $("btnEntrar").textContent = modoAdm ? "Abrir a sala" : "Pedir para entrar";
+  $("btnModo").textContent = modoAdm ? "Sou convidado" : "Sou o ADM";
+  erro("");
+};
+
+$("btnEntrar").onclick = async () => {
+  const nick = limparNick($("nick").value);
+  if (!nick) return erro("Coloque um nick.");
+  if (typeof Peer === "undefined") return erro("Não carregou a biblioteca. Recarregue a página.");
+  erro("");
+  try { localStorage.setItem("nick", nick); localStorage.setItem("cor", cor); } catch {}
+  if (!modoAdm) return entrarConvidado(nick);
+  $("btnEntrar").disabled = true;
+  const certo = await gerarHash($("senha").value) === CONFIG.senhaHash;
+  $("btnEntrar").disabled = false;
+  if (!certo) return erro("Senha errada.");
+  abrirSala(nick);
+};
+for (const id of ["nick", "senha"]) $(id).onkeydown = e => { if (e.key === "Enter") $("btnEntrar").click(); };
+
+// ---------- ADM ----------
+function abrirSala(nick) {
+  souAdm = true;
+  aviso("Abrindo a sala...", "");
+  peer = new Peer(ID_ADM, CONFIG.peer);
+  peer.on("open", id => {
+    meuId = id;
+    conexoes.set(id, { nick, cor, aprovado: true, aoVivo: false });
+    tela("sala");
+    publicarLista();
+  });
+  peer.on("connection", receberConvidado);
+  prepararPeer();
+
+  // Remove quem caiu sem avisar
+  setInterval(() => {
+    for (const [id, p] of conexoes)
+      if (p.conn && Date.now() - p.visto > 45000) remover(id);
+  }, 5000);
+}
+
+function receberConvidado(conn) {
+  conn.on("data", m => {
+    if (!m || typeof m !== "object") return;
+    let p = conexoes.get(conn.peer);
+    if (m.t === "pedir" && !p) {
+      const nick = limparNick(m.nick);
+      if (!nick || conexoes.size > 30) return conn.close();
+      conexoes.set(conn.peer, { conn, nick, cor: corValida(m.cor), aprovado: false, aoVivo: false, visto: Date.now() });
+      desenharPedidos();
+      return;
+    }
+    if (!p || p.conn !== conn) return;
+    p.visto = Date.now();
+    if (m.t === "aovivo" && p.aprovado) { p.aoVivo = !!m.ligado; publicarLista(); }
+  });
+  const saiu = () => { const p = conexoes.get(conn.peer); if (p && p.conn === conn) remover(conn.peer); };
+  conn.on("close", saiu);
+  conn.on("error", saiu);
+}
+
+function aprovar(id) {
+  const p = conexoes.get(id);
+  if (!p) return;
+  p.aprovado = true;
+  enviar(p.conn, { t: "aprovado" });
+  desenharPedidos();
+  publicarLista();
+}
+
+function remover(id, motivo) {
+  const p = conexoes.get(id);
+  if (!p) return;
+  conexoes.delete(id);
+  if (motivo) enviar(p.conn, { t: motivo });
+  setTimeout(() => p.conn.close(), 500); // dá tempo da mensagem chegar
+  desenharPedidos();
+  if (p.aprovado) publicarLista();
+}
+
+function publicarLista() {
+  const lista = [...conexoes].filter(([, p]) => p.aprovado)
+    .map(([id, p]) => ({ id, nick: p.nick, cor: p.cor, aoVivo: p.aoVivo }));
+  for (const p of conexoes.values()) if (p.aprovado) enviar(p.conn, { t: "lista", lista });
+  atualizarLista(lista);
+}
+
+function desenharPedidos() {
+  const pendentes = [...conexoes].filter(([, p]) => !p.aprovado);
+  $("pedidos").hidden = !pendentes.length;
+  $("listaPedidos").replaceChildren(...pendentes.map(([id, p]) => {
+    const linha = document.createElement("div");
+    linha.className = "pessoa";
+    const nome = document.createElement("span");
+    nome.className = "nome"; nome.textContent = p.nick;
+    linha.append(avatar(p), nome,
+      botao("Aceitar", "ok", () => aprovar(id)),
+      botao("Recusar", "perigo", () => remover(id, "recusado")));
+    return linha;
+  }));
+  document.title = pendentes.length ? `(${pendentes.length}) Sala de Telas` : "Sala de Telas";
+}
+
+// ---------- Convidado ----------
+function entrarConvidado(nick) {
+  aviso("Conectando...", "");
+  let fim = false;
+  const encerrar = (titulo, texto) => {
+    if (fim) return;
+    fim = true;
+    pararTransmissao();
+    peer.destroy();
+    aviso(titulo, texto);
+  };
+  peer = new Peer(CONFIG.peer);
+  prepararPeer(() => encerrar("Sala fechada", "O ADM ainda não abriu a sala. Tente de novo daqui a pouco."));
+  peer.once("open", id => {
+    meuId = id;
+    conexaoAdm = peer.connect(ID_ADM, { reliable: true });
+    conexaoAdm.on("open", () => {
+      enviar(conexaoAdm, { t: "pedir", nick, cor });
+      aviso("Aguardando o ADM", "Seu pedido foi enviado. Deixe esta página aberta.");
+      setInterval(() => enviar(conexaoAdm, { t: "ping" }), 5000);
+    });
+    conexaoAdm.on("data", m => {
+      if (m.t === "aprovado") tela("sala");
+      if (m.t === "lista") atualizarLista(m.lista);
+      if (m.t === "recusado") encerrar("Pedido recusado", "O ADM não liberou a sua entrada.");
+      if (m.t === "removido") encerrar("Você foi removido", "O ADM tirou você da sala.");
+    });
+    // pequeno atraso para a mensagem "recusado/removido" chegar primeiro
+    conexaoAdm.on("close", () => setTimeout(() => encerrar("Sala encerrada", "A conexão com o ADM caiu."), 300));
+  });
+}
+
+// ---------- Conexão e vídeo ----------
+function prepararPeer(aoNaoEncontrarAdm) {
+  peer.on("call", chamada => {
+    // só aceita tela de quem foi liberado pelo ADM
+    if (membros.some(p => p.id === chamada.peer)) atender(chamada);
+    else aguardando.set(chamada.peer, chamada);
+  });
+  peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 2000));
+  peer.on("error", e => {
+    if (e.type === "unavailable-id") aviso("A sala já está aberta", "Feche a outra aba de ADM, espere alguns segundos e tente de novo.");
+    else if (e.type === "peer-unavailable") { if (aoNaoEncontrarAdm && !conexaoAdm?.open) aoNaoEncontrarAdm(); }
+    else if (!meuId) aviso("Não foi possível conectar", "Verifique sua internet e recarregue a página. (" + e.type + ")");
+    else console.warn(e);
+  });
+}
+
+function atender(chamada) {
+  fecharRecebida(chamada.peer);
+  const item = { chamada, stream: null };
+  recebendo.set(chamada.peer, item);
+  chamada.on("stream", s => { item.stream = s; desenharTelas(); });
+  chamada.answer();
+}
+
+function fecharRecebida(id) {
+  const item = recebendo.get(id);
+  if (!item) return;
+  recebendo.delete(id);
+  item.chamada.close();
+}
+
+function atualizarLista(lista) {
+  const antes = new Map(membros.map(p => [p.id, p]));
+  membros = lista;
+  const agora = new Map(lista.map(p => [p.id, p]));
+
+  for (const [id, p] of antes) {
+    const novo = agora.get(id);
+    if (!novo || (p.aoVivo && !novo.aoVivo)) fecharRecebida(id);
+  }
+  for (const [id, chamada] of aguardando)
+    if (agora.has(id)) { aguardando.delete(id); atender(chamada); }
+  for (const [id, chamada] of enviando)
+    if (!agora.has(id)) { chamada.close(); enviando.delete(id); }
+
+  chamarQuemFalta();
+  desenharPessoas();
+  desenharTelas();
+}
+
+function chamarQuemFalta() {
+  if (!minhaTela) return;
+  for (const p of membros)
+    if (p.id !== meuId && !enviando.has(p.id)) enviando.set(p.id, peer.call(p.id, minhaTela));
+}
+
+function desenharPessoas() {
+  $("contagem").textContent = `(${membros.length})`;
+  $("listaPessoas").replaceChildren(...membros.map(p => {
+    const linha = document.createElement("div");
+    linha.className = "pessoa";
+    const nome = document.createElement("span");
+    nome.className = "nome";
+    nome.textContent = p.nick + (p.id === ID_ADM ? " · ADM" : "") + (p.id === meuId ? " (você)" : "");
+    linha.append(avatar(p), nome);
+    if (p.aoVivo) {
+      const v = document.createElement("span");
+      v.className = "aovivo"; v.textContent = "AO VIVO";
+      linha.append(v);
+    }
+    if (souAdm && p.id !== meuId) linha.append(botao("Remover", "sec", () => remover(p.id, "removido")));
+    return linha;
+  }));
+}
+
+function desenharTelas() {
+  const area = $("telas");
+  const mostrar = new Map();
+  if (minhaTela) mostrar.set(meuId, minhaTela);
+  for (const [id, item] of recebendo) if (item.stream) mostrar.set(id, item.stream);
+
+  area.querySelectorAll(".tela").forEach(el => { if (!mostrar.has(el.dataset.id)) el.remove(); });
+  for (const [id, stream] of mostrar) {
+    let el = [...area.querySelectorAll(".tela")].find(x => x.dataset.id === id);
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "tela"; el.dataset.id = id;
+      const video = document.createElement("video");
+      video.autoplay = true; video.muted = true; video.playsInline = true;
+      video.title = "Clique para tela cheia";
+      video.onclick = () => (video.requestFullscreen || video.webkitEnterFullscreen)?.call(video);
+      el.append(video, document.createElement("span"));
+      if (id !== meuId) { // a própria tela fica sempre muda, para não dar eco
+        const som = botao("Ativar som", "", () => {
+          video.muted = !video.muted;
+          som.textContent = video.muted ? "Ativar som" : "Desativar som";
+          video.play().catch(() => {});
+        });
+        el.append(som);
+      }
+      area.append(el);
+    }
+    const video = el.querySelector("video");
+    if (video.srcObject !== stream) { video.srcObject = stream; video.play().catch(() => {}); }
+    const p = membros.find(x => x.id === id);
+    el.querySelector("span").textContent = id === meuId ? "Sua tela" : (p ? p.nick : "");
+  }
+  $("vazio").hidden = mostrar.size > 0;
+}
+
+function avisarAoVivo(ligado) {
+  if (souAdm) { conexoes.get(meuId).aoVivo = ligado; publicarLista(); }
+  else enviar(conexaoAdm, { t: "aovivo", ligado });
+}
+
+async function transmitir() {
+  if (!navigator.mediaDevices?.getDisplayMedia)
+    return alert("Este aparelho não permite transmitir a tela. Use um computador (Chrome, Edge ou Firefox).");
+  try {
+    minhaTela = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 },
+      // som do computador (nunca o microfone), sem filtros de voz
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, restrictOwnAudio: true },
+      systemAudio: "include"
+    });
+  } catch { return; } // cancelou
+  minhaTela.getVideoTracks()[0].onended = pararTransmissao;
+  $("btnTransmitir").textContent = "Parar transmissão";
+  $("btnTransmitir").className = "perigo";
+  if (!minhaTela.getAudioTracks().length)
+    alert("Sua tela está sendo transmitida SEM som. Para enviar o som, pare, transmita de novo e marque a opção de compartilhar áudio.");
+  avisarAoVivo(true);
+  chamarQuemFalta();
+  desenharTelas();
+}
+
+function pararTransmissao() {
+  if (!minhaTela) return;
+  minhaTela.getTracks().forEach(t => t.stop());
+  minhaTela = null;
+  for (const c of enviando.values()) c.close();
+  enviando.clear();
+  $("btnTransmitir").textContent = "Transmitir minha tela";
+  $("btnTransmitir").className = "";
+  avisarAoVivo(false);
+  desenharTelas();
+}
+$("btnTransmitir").onclick = () => minhaTela ? pararTransmissao() : transmitir();
+
+window.addEventListener("pagehide", () => peer?.destroy());
+
+// ---------- Gerador de senha ----------
+if (location.hash === "#senha") tela("gerador");
+window.addEventListener("hashchange", () => location.reload());
+$("btnGerar").onclick = async () => {
+  const s = $("novaSenha").value;
+  $("saida").value = s.length < 10 ? "Use pelo menos 10 caracteres" : await gerarHash(s);
+};
+</script>
+</body>
+</html>
