@@ -79,9 +79,9 @@
 
   #boasvindas{position:fixed;inset:0;z-index:30;background:var(--escuro);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-size:22px;font-weight:700;pointer-events:none;animation:sumir 1.6s forwards}
   #boasvindas .avatar{width:96px;height:96px;font-size:44px;animation:pular .7s ease-out}
-  #janela,#aparencia{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
-  #janela .caixa,#aparencia .caixa{max-height:90dvh;overflow:auto}
-  #janela .caixa>button,#aparencia .caixa>button{margin-top:8px}
+  #janela,#aparencia,#painel{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+  #janela .caixa,#aparencia .caixa,#painel .caixa{max-height:90dvh;overflow:auto}
+  #janela .caixa>button,#aparencia .caixa>button,#painel .caixa>button,#painelAberto>button{width:100%;margin-top:8px}
 
   svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .bichos{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
@@ -144,6 +144,16 @@
   .tela.mini .rodape span{font-size:11px;padding:2px 5px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .tela.mini .rodape button,.tela.mini .convite strong,.tela.mini .convite button{display:none}
   .tela:fullscreen{background:#000}
+  /* Controles da transmissão, no mesmo estilo da barra da call */
+  .tela .rodape .nick{border-radius:10px;padding:10px 12px;font-weight:600;background:#0d0d10e6}
+  .tela .rodape .grupo{align-items:center;background:#0d0d10e6}
+  .tela .rodape .ctl{width:42px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:transparent}
+  .tela .rodape .ctl:hover{background:#ffffff1f;filter:none}
+  .tela .rodape .ctl.cortado{background:#3a1a1d;color:#ff7a80}
+  .tela .rodape .sair{width:52px;height:50px;background:var(--perigo);border-radius:14px}
+  .tela .rodape .sair:hover{background:#b92f34}
+  .volume{width:110px;margin:0 8px 0 2px;accent-color:var(--destaque);cursor:pointer}
+  .tela.mini .rodape .grupo,.tela.mini .rodape .sair{display:none}
   .vazio{margin:auto}
 
   #chat{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--painel);border-left:1px solid var(--borda)}
@@ -186,6 +196,9 @@
     #telas{padding:6px}
     .tela.foco{inset:6px}
     .sala.com-chat{grid-template-columns:minmax(0,1fr)}
+    .volume{width:64px;margin-right:4px}
+    .tela .rodape .ctl{width:36px}
+    .tela .rodape .sair{width:44px;height:48px}
     #chat{position:absolute;inset:0 0 0 auto;width:min(320px,92%);z-index:11;box-shadow:-8px 0 24px #0008}
     aside{position:absolute;inset:0 auto 0 0;width:min(300px,88%);z-index:10;transform:translateX(-100%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:8px 0 24px #0008}
     aside.aberto{transform:none;visibility:visible}
@@ -197,6 +210,38 @@
     #barra #btnSair{width:46px}
     .acoes button,.linha{min-height:40px}
   }
+  /* Grade simétrica: topos com 56px e rodapés com 76px nas três colunas */
+  #sala{display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:56px auto minmax(0,1fr) 76px}
+  #sala.com-chat{grid-template-columns:270px minmax(0,1fr) 300px}
+  #sala .sala{display:contents}
+  #sala aside{grid-column:1;grid-row:1/-1}
+  #sala>header{grid-column:2;grid-row:1;justify-content:center;height:auto;min-width:0}
+  #banner{grid-column:2;grid-row:2}
+  #telas{grid-column:2;grid-row:3}
+  #barra{grid-column:2;grid-row:4;align-items:center;padding:0 8px}
+  #chat{grid-column:3;grid-row:1/-1}
+  .marca,#chat header{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--borda)}
+  .marca button{display:none;background:none;color:var(--fraco);padding:8px}
+  .conectado{height:60px;flex:none;margin:8px}
+  #formChat{height:76px;flex:none;align-items:center;padding:0 8px}
+  #formChat input,#formChat .mini{height:44px}
+
+  .cores#cores,#destaques{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+  .cores#cores .cor,.cores#cores input[type=color],#destaques .cor{width:100%;height:auto;aspect-ratio:1}
+  #temas{display:grid;grid-template-columns:repeat(3,1fr)}
+  #aparencia .opcoes:not(#temas){display:grid;grid-template-columns:1fr 1fr}
+  #listaPainel .linha{padding:6px 0}
+  #painel h2{font-size:12px;text-transform:uppercase;color:var(--fraco);margin-top:18px}
+
+  @media(max-width:760px){
+    #sala,#sala.com-chat{grid-template-columns:minmax(0,1fr)}
+    #sala>header,#banner,#telas,#barra{grid-column:1}
+    #sala aside{position:fixed;inset:0 auto 0 0}
+    #sala #chat{position:fixed;inset:0 0 0 auto}
+    .marca button{display:block}
+    #barra{padding:0 4px}
+  }
+
   @keyframes subir{from{opacity:0;transform:translateY(24px)}}
   @keyframes entrar{from{opacity:0;transform:translateX(30px)}}
   @keyframes surgir{from{opacity:0;transform:scale(.94)}}
@@ -219,6 +264,10 @@
   <symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14a6 6 0 0 1 3.500 6"/></symbol>
   <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h.010M12 12h.010M19 12h.010" stroke-width="3.500"/></symbol>
   <symbol id="i-desligar" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 8c-4 0-7.500 1.300-10 3.600-.600.600-.600 1.500 0 2.100l2 2c.500.500 1.300.600 1.900.200l2.300-1.500c.500-.300.700-.800.700-1.300v-1.700c2-.600 4.200-.600 6.200 0v1.700c0 .500.300 1 .700 1.300l2.300 1.500c.600.400 1.400.300 1.900-.200l2-2c.600-.600.600-1.500 0-2.100C19.500 9.300 16 8 12 8z"/></symbol>
+  <symbol id="i-som-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></symbol>
+  <symbol id="i-cheia" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-menor" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></symbol>
   <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></symbol>
 </svg>
@@ -257,12 +306,11 @@
 
 <!-- SALA -->
 <section id="sala" hidden>
-  <header>
-    <strong>Sala de Telas <span id="contagem"></span></strong>
-  </header>
+  <header><strong id="tituloSala"></strong></header>
   <div id="banner" hidden></div>
   <div class="sala">
     <aside id="lateral">
+      <div class="marca"><strong>Sala de Telas <span id="contagem"></span></strong><button id="btnFecharLateral" title="Fechar">✕</button></div>
       <div class="rolagem">
         <div id="pedidos" hidden><h2>Querendo entrar</h2><div id="listaPedidos"></div></div>
         <h2 class="titulo">Salas <button id="btnNovaSala" title="Criar sala" hidden>+</button></h2>
@@ -289,7 +337,7 @@
         <option value="alta">Alta</option>
       </select>
       <button id="btnSons">Sons do site: ligados</button>
-      <button id="btnAtualizar" hidden>Atualizar o site para todos</button>
+      <button id="btnPainel" hidden>Painel de ADM</button>
       <button id="btnAparencia">Personalizar visual e desempenho</button>
     </div>
     <div class="grupo">
@@ -314,6 +362,25 @@
   <button class="sec" id="btnCancelar">Cancelar</button>
 </div></div>
 
+<div id="painel" hidden><div class="caixa">
+  <h1>Painel de ADM</h1>
+  <div id="painelFechado">
+    <p>Digite a senha do painel.</p>
+    <label for="senhaPainel">Senha do painel</label>
+    <input type="password" id="senhaPainel">
+    <p class="erro" id="erroPainel" hidden></p>
+    <button id="btnAbrirPainel">Abrir painel</button>
+  </div>
+  <div id="painelAberto" hidden>
+    <p>Publique a versão nova no Netlify antes de atualizar.</p>
+    <button id="btnAtualizar">Atualizar o site para todos</button>
+    <button class="sec" id="btnLimpar">Tirar perfis parados</button>
+    <h2>Pessoas</h2>
+    <div id="listaPainel"></div>
+  </div>
+  <button class="sec" id="btnFecharPainel">Fechar</button>
+</div></div>
+
 <div id="aparencia" hidden><div class="caixa">
   <h1>Personalizar</h1>
   <p>Vale só para você, neste aparelho.</p>
@@ -336,8 +403,8 @@
 <!-- GERADOR DE SENHA (abra o site com #senha no final do link) -->
 <section id="gerador" class="centro" hidden>
   <div class="caixa">
-    <h1>Trocar senha do ADM</h1>
-    <p>Digite a nova senha (use uma longa), gere o código e cole em <b>senhaHash</b> no index.html. Depois publique o site de novo.</p>
+    <h1>Trocar senhas</h1>
+    <p>Digite a nova senha (use uma longa), gere o código e cole em <b>senhaHash</b> (entrar como ADM) ou <b>painelHash</b> (painel) no index.html. Depois publique o site de novo.</p>
     <label for="novaSenha">Nova senha</label>
     <input type="text" id="novaSenha">
     <button id="btnGerar">Gerar código</button>
@@ -354,6 +421,8 @@ const CONFIG = {
   sala: "telas-8a49115118c51e62",
   // Código da senha do ADM (para trocar, abra o site com #senha no final)
   senhaHash: "8f86ecd9fc338caa3049e2f37807a5c0d3405e84c91567c75a2543f247c34285",
+  // Código da senha do PAINEL DE ADM (diferente da senha de entrar como ADM)
+  painelHash: "b47118e4dd9fc6b67b7a9d39aedccf953b191673b782033167d4e496b76eec0f",
   // Opções avançadas do PeerJS (deixe vazio). Aqui dá para colocar um servidor TURN.
   peer: {}
 };
@@ -367,11 +436,18 @@ const QUALIDADES = {
 
 const $ = id => document.getElementById(id);
 const ID_SALA = CONFIG.sala + "-v2";
-const CORES = ["#6c7cff","#e5484d","#30a46c","#f5a524","#d6409f","#00a2c7","#8e4ec6","#f76b15"];
+const CORES = ["#6c7cff","#e5484d","#30a46c","#f5a524","#d6409f","#00a2c7","#8e4ec6"];
 
 const BICHOS = ["🐶","🐱","🦊","🐼","🐸","🐵","🦁","🐯","🐨","🐰","🐻","🐷","🐧","🦉","🐙","🦄"];
 const bichoValido = b => BICHOS.includes(b) ? b : BICHOS[0];
 const SALA_PADRAO = { id: "geral", nome: "Geral" };
+
+// identifica este navegador, para não ficar com perfil repetido
+let APARELHO = "";
+try {
+  APARELHO = localStorage.getItem("aparelho") || Math.random().toString(36).slice(2) + Date.now().toString(36);
+  localStorage.setItem("aparelho", APARELHO);
+} catch {}
 
 // Meu estado
 let cor = CORES[0], modoAdm = false, eu = { nick: "", cor: "", chave: "" };
@@ -388,6 +464,8 @@ const esperandoChamada = new Map();                        // chamada de alguém
 const meusEspectadores = new Set(), assistindo = new Set();
 const mutados = new Set(), abertos = new Set();
 const conversas = new Map();   // sala -> mensagens
+const volumes = new Map();   // volume escolhido para cada transmissão
+let chavePainel = "";   // só fica na memória
 let naoLidas = 0, foco = null, modoLeve = false;
 const espectadoresLeves = new Set();   // quem pediu minha tela em qualidade menor
 let salas = [SALA_PADRAO], minhaSala = "geral", surdo = false, micAntesDoSurdo = false;
@@ -548,13 +626,13 @@ function criarCentral(estado, aoAbrir, aoFalhar) {
 
   // Quem já estava na sala continua na lista por 15s enquanto reconecta (voz e tela não caem na troca de ADM)
   for (const x of estado?.membros || [])
-    online.set(x.id, { conn: null, nick: x.nick, cor: x.cor, bicho: x.bicho, sala: x.sala, aprovado: true, aoVivo: x.aoVivo, mudo: x.mudo, visto: Date.now() - 30000 });
+    online.set(x.id, { conn: null, nick: x.nick, cor: x.cor, bicho: x.bicho, sala: x.sala, aparelho: x.aparelho, aprovado: true, aoVivo: x.aoVivo, mudo: x.mudo, visto: Date.now() - 10000 });
 
   const foto = () => ({
     aprovados: Object.fromEntries(aprovados),
     salas: listaDeSalas,
     membros: [...online].filter(([id, m]) => m.aprovado && id !== meuId)
-      .map(([id, m]) => ({ id, nick: m.nick, cor: m.cor, bicho: m.bicho, sala: m.sala, aoVivo: m.aoVivo, mudo: m.mudo }))
+      .map(([id, m]) => ({ id, aparelho: m.aparelho, nick: m.nick, cor: m.cor, bicho: m.bicho, sala: m.sala, aoVivo: m.aoVivo, mudo: m.mudo }))
   });
 
   const salvar = () => {
@@ -595,12 +673,21 @@ function criarCentral(estado, aoAbrir, aoFalhar) {
       const nick = limparNick(msg.nick);
       if (!nick || (!m && online.size > 30)) return c.close();
       if (msg.chave && await sha256(String(msg.chave)) === CONFIG.senhaHash) aprovados.set(id, { admin: true });
-      m = { conn: c, nick, cor: corValida(msg.cor), bicho: bichoValido(msg.bicho), sala: salaValida(msg.sala), aprovado: aprovados.has(id), aoVivo: !!msg.aoVivo, mudo: msg.mudo !== false, visto: Date.now() };
+      // mesmo aparelho entrando de novo: o perfil antigo sai
+      const aparelho = String(msg.aparelho || "").slice(0, 40);
+      if (aparelho) for (const [outro, x] of online)
+        if (outro !== id && x.aparelho === aparelho) {
+          online.delete(outro);
+          enviar(x.conn, { t: "substituido" });
+          setTimeout(() => x.conn?.close(), 500);
+        }
+      m = { conn: c, aparelho, nick, cor: corValida(msg.cor), bicho: bichoValido(msg.bicho), sala: salaValida(msg.sala), aprovado: aprovados.has(id), aoVivo: !!msg.aoVivo, mudo: msg.mudo !== false, visto: Date.now() };
       online.set(id, m);
       if (m.aprovado) enviar(c, { t: "aprovado" });
       return publicar();
     }
     if (!m || m.conn !== c) return;
+    if (msg.t === "tchau") return tirar(id);
     m.visto = Date.now();
     if (msg.t === "ping") return enviar(c, { t: "pong" });
     if (!m.aprovado) return;
@@ -629,7 +716,17 @@ function criarCentral(estado, aoAbrir, aoFalhar) {
       publicar();
     }
     else if (msg.t === "assistir") enviar(online.get(msg.alvo)?.conn, { t: "espectador", id, quer: !!msg.quer, leve: !!msg.leve });
-    else if (msg.t === "cmd" && ehAdm(id)) comando(id, msg.acao, msg.alvo);
+    else if (msg.t === "cmd" && ehAdm(id)) {
+      if (msg.acao === "atualizar" || msg.acao === "limpar") {
+        if (await sha256(String(msg.chave || "")) !== CONFIG.painelHash) return;
+        if (msg.acao === "limpar") {
+          // tira quem não dá sinal há mais de 12s
+          for (const [outro, x] of online) if (outro !== id && Date.now() - x.visto > 12000) tirar(outro);
+          return publicar();
+        }
+      }
+      comando(id, msg.acao, msg.alvo);
+    }
   }
 
   function comando(quem, acao, alvo) {
@@ -654,7 +751,7 @@ function criarCentral(estado, aoAbrir, aoFalhar) {
   p.on("open", () => {
     aberta = true;
     relogio = setInterval(() => {
-      for (const [id, m] of online) if (Date.now() - m.visto > 45000) tirar(id);
+      for (const [id, m] of online) if (Date.now() - m.visto > 25000) tirar(id);
     }, 5000);
     aoAbrir(central);
   });
@@ -714,6 +811,7 @@ function iniciar(retomada, tentativa = 0) {
       let salvo = null;
       try { salvo = JSON.parse(localStorage.getItem("central")); } catch {}
       if (salvo && Date.now() - salvo.quando > 12 * 3600e3) salvo = null;
+      if (salvo) delete salvo.membros; // não traz perfis antigos de volta
       criarCentral(salvo, c => { hub = c; souDono = true; conectar(); }, () => conectar());
     } else conectar();
     setInterval(manter, 2000);
@@ -737,7 +835,7 @@ function conectar() {
   conn = c;
   c.on("open", () => {
     ultimoSinal = Date.now();
-    enviar(c, { t: "oi", nick: eu.nick, cor: eu.cor, bicho: eu.bicho, sala: minhaSala, chave: eu.chave, aoVivo: !!minhaTela, mudo: !microLigado });
+    enviar(c, { t: "oi", aparelho: APARELHO, nick: eu.nick, cor: eu.cor, bicho: eu.bicho, sala: minhaSala, chave: eu.chave, aoVivo: !!minhaTela, mudo: !microLigado });
     if (!dentro) aviso("Aguardando o ADM", "Seu pedido foi enviado. Deixe esta página aberta.", true);
   });
   c.on("data", m => { if (conn === c) receber(m); });
@@ -813,6 +911,7 @@ function receber(m) {
   }
   else if (m.t === "assumir") assumir(m.estado);
   else if (m.t === "atualizar") atualizarPagina();
+  else if (m.t === "substituido") falhar("Você entrou em outra aba", "Este perfil foi aberto de novo neste navegador.");
   else if (m.t === "passando") atrasoAssumir = 20000;
   else if (m.t === "recusado") falhar("Pedido recusado", "O ADM não liberou a sua entrada.");
   else if (m.t === "removido") falhar("Você foi removido", "Um ADM tirou você da sala.");
@@ -903,8 +1002,11 @@ function sincronizar(caixa, itens, criar, atualizar) {
 function desenharPessoas() {
   $("contagem").textContent = `(${membros.length})`;
   $("btnNovaSala").hidden = !souAdm;
-  $("btnAtualizar").hidden = !souAdm;
+  $("btnPainel").hidden = !souAdm;
+  if (!souAdm) { $("painel").hidden = true; chavePainel = ""; }
   if (!souAdm) $("novaSala").hidden = true;
+  $("tituloSala").textContent = salas.find(x => x.id === minhaSala)?.nome || "";
+  if (!$("painel").hidden) desenharPainel();
   $("ondeEstou").textContent = (salas.find(x => x.id === minhaSala)?.nome || "") + " / " + eu.nick;
 
   sincronizar($("listaSalas"), salas, s => {
@@ -952,7 +1054,10 @@ function desenharPessoa(d, p) {
 // aplica "silenciar" e "silenciar tudo" em todos os sons recebidos
 function aplicarSom() {
   for (const [id, v] of vozEntrada) if (v.audio) v.audio.muted = surdo || mutados.has(id);
-  for (const [id, t] of telaEntrada) if (t.video) t.video.muted = surdo || mutados.has(id) || !!t.semSom;
+  for (const [id, t] of telaEntrada) if (t.video) {
+    t.video.muted = surdo || mutados.has(id) || !!t.semSom;
+    t.video.volume = volumes.get(id) ?? 1;
+  }
 }
 
 function silenciar(id) {
@@ -1226,14 +1331,14 @@ function desenharTelas() {
       }
       if (v.srcObject !== stream) { v.srcObject = stream; tocar(v); }
       if (item) item.video = v;
-      rodape.append(el("span", "", meu ? `Sua tela · ${meusEspectadores.size} assistindo` : p.nick));
-      if (!meu) rodape.append(
-        botao(item.semSom || v.muted ? "Ativar som" : "Sem som", "", () => { item.semSom = !(item.semSom || v.muted); aplicarSom(); desenharTelas(); }),
-        botao("Fechar", "", () => assistir(p.id, false)));
-      rodape.append(botao(document.fullscreenElement === d ? "Sair da tela cheia" : "Tela cheia", "", () => telaCheia(d)));
-      d.querySelector(".rodape")?.remove();
       d.querySelector(".convite")?.remove();
-      d.append(rodape);
+      let controles = d.querySelector(".rodape.controles");
+      if (!controles) {
+        d.querySelector(".rodape")?.remove();
+        controles = criarControles(d, p.id, meu);
+        d.append(controles);
+      }
+      atualizarControles(d, p, meu);
     } else if (meu) {
       const convite = el("div", "convite");
       convite.append(el("strong", "", `Sua tela está no ar · ${meusEspectadores.size} assistindo`), el("span", "", "Prévia desligada no modo leve"));
@@ -1252,6 +1357,75 @@ function desenharTelas() {
   }
   caixa.forEach(e => e.remove());
   $("vazio").hidden = itens.length > 0;
+}
+
+function botaoIcone(nome, classe, titulo, acao) {
+  const b = el("button", classe);
+  b.append(icone(nome)); b.title = titulo; b.setAttribute("aria-label", titulo); b.onclick = acao;
+  return b;
+}
+
+function criarControles(d, id, meu) {
+  const barra = el("div", "rodape controles"), cheia = el("div", "grupo");
+  barra.onclick = barra.ondblclick = e => e.stopPropagation();
+  barra.append(el("span", "nick"));
+  if (!meu) {
+    const som = el("div", "grupo");
+    const mudo = botaoIcone("som", "ctl mudo", "Silenciar", () => alternarSomDaTela(id));
+    const volume = el("input", "volume");
+    volume.type = "range"; volume.min = 0; volume.max = 100;
+    volume.title = "Volume"; volume.setAttribute("aria-label", "Volume da transmissão");
+    volume.oninput = () => {
+      volumes.set(id, volume.value / 100);
+      if (volume.value > 0) liberarSom(id);
+      aplicarSom(); desenharTelas();
+    };
+    // no iPhone o volume só muda pelos botões do aparelho
+    const teste = document.createElement("video");
+    teste.volume = .5;
+    volume.hidden = teste.volume !== .5;
+    som.append(mudo, volume);
+    barra.append(som);
+  }
+  cheia.append(botaoIcone("cheia", "ctl cheia", "Tela cheia", () => telaCheia(d)));
+  barra.append(cheia);
+  if (!meu) barra.append(botaoIcone("fechar", "sair", "Parar de assistir", () => assistir(id, false)));
+  return barra;
+}
+
+// tira tudo que estiver deixando esta transmissão muda
+function liberarSom(id) {
+  const item = telaEntrada.get(id);
+  if (item) item.semSom = false;
+  if (surdo) alternarFone();
+  if (mutados.delete(id)) { aplicarSom(); desenharPessoas(); }
+}
+
+function alternarSomDaTela(id) {
+  const item = telaEntrada.get(id);
+  if (!item?.video) return;
+  if (item.video.muted || item.video.volume === 0) {
+    if (!volumes.get(id)) volumes.set(id, 1);
+    liberarSom(id);
+  } else item.semSom = true;
+  aplicarSom(); desenharTelas();
+}
+
+function atualizarControles(d, p, meu) {
+  const video = d.querySelector("video"), cheia = document.fullscreenElement === d;
+  d.querySelector(".nick").textContent = meu ? `Sua tela · ${meusEspectadores.size} assistindo` : p.nick;
+  const trocar = (classe, nome, titulo) => {
+    const b = d.querySelector(classe);
+    b.querySelector("use").setAttribute("href", "#i-" + nome);
+    b.title = titulo; b.setAttribute("aria-label", titulo);
+  };
+  trocar(".cheia", cheia ? "menor" : "cheia", cheia ? "Sair da tela cheia" : "Tela cheia");
+  if (meu) return;
+  const volume = volumes.get(p.id) ?? 1, mudo = video.muted || volume === 0;
+  video.volume = volume;
+  trocar(".mudo", mudo ? "som-off" : "som", mudo ? "Ativar som" : "Silenciar");
+  d.querySelector(".mudo").classList.toggle("cortado", mudo);
+  d.querySelector(".volume").value = mudo ? 0 : Math.round(volume * 100);
 }
 
 function telaCheia(d) {
@@ -1298,7 +1472,7 @@ function mostrarNaoLidas() {
 function zerarNaoLidas() { naoLidas = 0; mostrarNaoLidas(); }
 function abrirChat(abrir) {
   $("chat").hidden = !abrir;
-  document.querySelector(".sala").classList.toggle("com-chat", abrir);
+  $("sala").classList.toggle("com-chat", abrir);
   if (!abrir) return;
   fecharMenus(); $("lateral").classList.remove("aberto");
   zerarNaoLidas();
@@ -1336,9 +1510,10 @@ const TEMAS = {
   "Preto":  ["#000000", "#08080a", "#111114", "#242428"],
   "Azul":   ["#14213a", "#0f1a30", "#0a1122", "#263759"],
   "Roxo":   ["#231a36", "#1a132a", "#110c1d", "#3a2d56"],
-  "Verde":  ["#13271f", "#0e1f18", "#091510", "#254438"]
+  "Verde":  ["#13271f", "#0e1f18", "#091510", "#254438"],
+  "Vinho":  ["#2a151b", "#210f14", "#150a0d", "#46252e"]
 };
-const DESTAQUES = ["#5865f2", "#d6409f", "#e5484d", "#c2620a", "#188a4c", "#0784a8", "#8e4ec6"];
+const DESTAQUES = ["#5865f2", "#d6409f", "#e5484d", "#c2620a", "#188a4c", "#0784a8", "#8e4ec6", "#64748b"];
 let visual = { tema: "Escuro", destaque: DESTAQUES[0], sombra: 50 };
 let wallpaper = "", qualidadeAntes = "normal";
 
@@ -1473,24 +1648,65 @@ $("btnSair").onclick = () => {
 };
 $("btnCancelar").onclick = () => { $("janela").hidden = true; };
 
+let saindo = false;
 function sair() {
+  saindo = true;
   if (hub && membros.length <= 1) try { localStorage.removeItem("central"); } catch {}
   location.reload();
 }
-window.addEventListener("pagehide", () => { hub?.fechar(); peer?.destroy(); });
+window.addEventListener("pagehide", () => {
+  if (dentro && !saindo && !encerrado) salvarSessao(); // recarregou: volta direto
+  else enviar(conn, { t: "tchau" }); // saiu de propósito: some da lista na hora
+  hub?.fechar(); peer?.destroy();
+});
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+$("btnFecharLateral").onclick = () => $("lateral").classList.remove("aberto");
 
 // ---------- Atualizar o site para todos ----------
 let pendente = null;  // o que precisa voltar depois de recarregar
 
-$("btnAtualizar").onclick = () => {
+function desenharPainel() {
+  $("painelFechado").hidden = !!chavePainel;
+  $("painelAberto").hidden = !chavePainel;
+  if (!chavePainel) return;
+  $("listaPainel").replaceChildren(...membros.map(p => {
+    const linha = el("div", "linha");
+    linha.append(avatar(p), el("span", "nome", p.nick + (p.id === meuId ? " (você)" : "")));
+    if (p.dono) linha.append(el("span", "tag adm", "DONO"));
+    else if (p.id !== meuId) linha.append(
+      botao(p.admin ? "Tirar ADM" : "Tornar ADM", "", () => comando(p.admin ? "rebaixar" : "promover", p.id)),
+      botao("Remover", "perigo", () => comando("remover", p.id)));
+    return linha;
+  }));
+}
+$("btnPainel").onclick = () => {
   fecharMenus();
-  if (confirm("Publicou a versão nova no Netlify? A página vai recarregar para todo mundo.")) comando("atualizar");
+  $("erroPainel").hidden = true;
+  $("painel").hidden = false;
+  desenharPainel();
 };
+$("btnFecharPainel").onclick = () => { $("painel").hidden = true; };
+$("btnAbrirPainel").onclick = async () => {
+  $("btnAbrirPainel").disabled = true;
+  const chave = await derivarChave($("senhaPainel").value);
+  const certo = await sha256(chave) === CONFIG.painelHash;
+  $("btnAbrirPainel").disabled = false;
+  $("erroPainel").hidden = certo;
+  $("erroPainel").textContent = "Senha errada.";
+  if (!certo) return;
+  chavePainel = chave;
+  $("senhaPainel").value = "";
+  desenharPainel();
+};
+$("senhaPainel").onkeydown = e => { if (e.key === "Enter") $("btnAbrirPainel").click(); };
+$("btnAtualizar").onclick = () => {
+  if (!confirm("Publicou a versão nova no Netlify? A página vai recarregar para todo mundo.")) return;
+  $("painel").hidden = true;
+  enviar(conn, { t: "cmd", acao: "atualizar", chave: chavePainel });
+};
+$("btnLimpar").onclick = () => enviar(conn, { t: "cmd", acao: "limpar", chave: chavePainel });
 
-function atualizarPagina() {
-  if (encerrado) return;
-  // quem ainda esperava aprovação só recarrega; quem já estava dentro volta direto
-  if (dentro) {
+function salvarSessao() {
     try {
       sessionStorage.setItem("retomar", JSON.stringify({
         quando: Date.now(), id: meuId, eu, sala: minhaSala, adm: souAdm, dono: !!hub,
@@ -1499,7 +1715,12 @@ function atualizarPagina() {
         conversas: [...conversas]
       }));
     } catch {}
-  }
+}
+
+function atualizarPagina() {
+  if (encerrado) return;
+  // quem ainda esperava aprovação só recarrega; quem já estava dentro volta direto
+  if (dentro) salvarSessao();
   encerrado = true;
   banner("Atualizando o site...");
   // quem segura a sala recarrega por último, para o aviso chegar a todos
@@ -1512,7 +1733,7 @@ async function retomarMidia() {
   if (r.mic && await ligarMicro()) definirMic(true);
   if (r.surdo) { alternarFone(); micAntesDoSurdo = r.micAntes; }
   // o navegador exige um clique para compartilhar a tela de novo
-  if (r.tela) banner("Site atualizado. Toque aqui para voltar a transmitir sua tela.", () => { banner(""); ligarAudio(); transmitir(); });
+  if (r.tela) banner("Você voltou. Toque aqui para transmitir sua tela de novo.", () => { banner(""); ligarAudio(); transmitir(); });
 }
 
 function retomar() {
@@ -1529,7 +1750,7 @@ function retomar() {
   caiuEm = Date.now(); atrasoAssumir = 15000;
   ligarAudio();
   entrouNaSala(true);
-  banner("Atualizando... voltando para a sala.");
+  banner("Voltando para a sala...");
   // o navegador pode bloquear o som até o primeiro toque
   document.addEventListener("pointerdown", () => {
     ligarAudio();
@@ -1538,7 +1759,8 @@ function retomar() {
   iniciar(r);
   // se a sala não me reconhecer mais, volto a pedir aprovação
   setTimeout(() => {
-    if (!pendente || !conn?.open) return;
+    if (!pendente) return;
+    if (!conn?.open) { if (!souAdm) { pendente = null; dentro = false; falhar("Sala fechada", "O ADM ainda não voltou. Tente de novo daqui a pouco."); } return; }
     pendente = null; dentro = false;
     aviso("Aguardando o ADM", "Seu pedido foi enviado. Deixe esta página aberta.", true);
   }, 30000);
