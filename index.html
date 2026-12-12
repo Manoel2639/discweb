@@ -2,57 +2,106 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e1f22">
 <title>Sala de Telas</title>
 <style>
-  :root{--fundo:#313338;--painel:#2b2d31;--escuro:#1e1f22;--borda:#3f4147;--texto:#f2f3f5;--fraco:#a5a8af;--destaque:#5865f2;--perigo:#da373c;--ok:#248046}
+  :root{--fundo:#313338;--painel:#2b2d31;--escuro:#1e1f22;--borda:#3f4147;--texto:#f2f3f5;--fraco:#a5a8af;--destaque:#5865f2;--perigo:#da373c;--ok:#23a55a}
   *{box-sizing:border-box;margin:0;padding:0;border-radius:0}
-  body{font-family:"gg sans","Noto Sans",system-ui,Segoe UI,Roboto,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh;font-size:15px}
+  body{font-family:"gg sans","Noto Sans",system-ui,Segoe UI,Roboto,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh;font-size:15px;-webkit-tap-highlight-color:transparent}
   [hidden]{display:none!important}
-  button,input{font:inherit}
-  button{border:0;padding:9px 16px;background:var(--destaque);color:#fff;font-weight:500;cursor:pointer}
-  button:hover:not(:disabled){filter:brightness(1.12)}
-  button.sec{background:#4e5058} button.perigo{background:var(--perigo)} button.ok{background:var(--ok)}
-  button.mini{padding:4px 10px;font-size:13px}
-  button:disabled{opacity:.5;cursor:default}
-  input[type=text],input[type=password]{width:100%;padding:10px;border:0;background:var(--escuro);color:var(--texto);outline-offset:0}
-  input:focus-visible,button:focus-visible{outline:2px solid #00a8fc}
+  button,input,select{font:inherit}
+  button{border:0;padding:9px 16px;background:var(--destaque);color:#fff;font-weight:500;cursor:pointer;transition:filter .15s,transform .1s,background .2s;touch-action:manipulation}
+  button:hover:not(:disabled){filter:brightness(1.15)}
+  button:active:not(:disabled){transform:scale(.95)}
+  button.sec{background:#4e5058} button.perigo{background:var(--perigo)} button.ok{background:#248046}
+  button.mini{padding:6px 10px;font-size:13px}
+  button:disabled{opacity:.45;cursor:default}
+  input[type=text],input[type=password],select{width:100%;padding:10px;border:0;background:var(--escuro);color:var(--texto);font-size:16px}
+  input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #00a8fc}
   label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--fraco);margin:18px 0 8px}
-  .centro{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--escuro)}
-  .caixa{background:var(--fundo);padding:32px;width:100%;max-width:400px}
-  .centro input[type=text],.centro input[type=password]{background:var(--escuro)}
+
+  .centro{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--escuro)}
+  .caixa{background:var(--fundo);padding:28px;width:100%;max-width:400px;animation:subir .4s ease-out}
   .caixa h1{font-size:22px;margin-bottom:6px}
   .caixa p{color:var(--fraco);font-size:14px;line-height:1.5}
   .caixa>button{width:100%;margin-top:20px}
+  .caixa>button.link{background:none;color:#00a8fc;margin-top:8px;font-size:14px}
   .cores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .cor{width:30px;height:30px;padding:0;border:2px solid transparent}
   .cor.sel{border-color:#fff;box-shadow:inset 0 0 0 2px var(--fundo)}
   input[type=color]{width:30px;height:30px;border:1px dashed #fff;padding:2px;background:none;cursor:pointer}
   input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-  input[type=color]::-webkit-color-swatch{border:0;border-radius:0}
+  input[type=color]::-webkit-color-swatch{border:0}
   input[type=color]::-moz-color-swatch{border:0;border-radius:0}
   .previa{display:flex;justify-content:center;margin-top:20px}
-  .avatar{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;text-shadow:0 1px 2px #0008}
   .previa .avatar{width:72px;height:72px;font-size:30px}
-  .caixa>button.link{background:none;color:#00a8fc;margin-top:8px;font-size:14px}
   .erro{color:#fa777c!important;margin-top:10px}
-  #sala{height:100vh;height:100dvh;display:flex;flex-direction:column}
-  #sala header{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 16px;min-height:52px;border-bottom:1px solid var(--escuro)}
-  .sala{flex:1;min-height:0;display:grid;grid-template-columns:1fr 260px}
-  @media(max-width:760px){#sala{height:auto;min-height:100vh}.sala{grid-template-columns:1fr;align-content:start}}
+  .carregando{height:4px;background:var(--escuro);margin-top:18px;overflow:hidden}
+  .carregando::after{content:"";display:block;width:40%;height:100%;background:var(--destaque);animation:correr 1.1s ease-in-out infinite}
+
+  .avatar{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;text-shadow:0 1px 2px #0008;box-shadow:0 0 0 2px transparent;transition:box-shadow .12s}
+  .falando .avatar{box-shadow:0 0 0 2px var(--painel),0 0 0 4px var(--ok)}
+
+  #sala{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  #sala header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:0 16px;height:48px;flex:none;border-bottom:1px solid var(--escuro)}
+  #banner{background:#f0b232;color:#111;padding:8px 16px;font-size:14px;font-weight:600;text-align:center;cursor:pointer}
+  .sala{flex:1;min-height:0;display:grid;grid-template-columns:1fr 270px;position:relative}
   #telas{display:grid;gap:8px;padding:8px;overflow:auto;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));align-content:start}
-  .tela{position:relative;background:#000;aspect-ratio:16/9}
-  .tela video{width:100%;height:100%;object-fit:contain;cursor:pointer}
-  .tela span{position:absolute;left:8px;bottom:8px;background:#000b;padding:4px 8px;font-size:13px;pointer-events:none}
-  .tela button{position:absolute;right:8px;bottom:8px;background:#000b;padding:4px 10px;font-size:13px}
-  .vazio{color:var(--fraco);text-align:center;padding:80px 20px;grid-column:1/-1}
-  aside{background:var(--painel);padding:12px 8px;overflow:auto}
+  .tela{position:relative;background:#000;aspect-ratio:16/9;animation:surgir .35s ease-out;min-width:0}
+  .tela video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .tela .convite{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:var(--escuro);text-align:center;padding:12px}
+  .tela .rodape{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .tela .rodape span{background:#000b;padding:6px 8px;font-size:13px;margin-right:auto}
+  .tela .rodape button{background:#000b}
+  .vazio{color:var(--fraco);text-align:center;padding:60px 20px;grid-column:1/-1}
+
+  aside{background:var(--painel);padding:12px 8px;overflow:auto;min-height:0}
   aside h2{font-size:12px;color:var(--fraco);text-transform:uppercase;padding:4px 8px 8px}
-  .pessoa{display:flex;align-items:center;gap:10px;padding:5px 8px;flex-wrap:wrap}
-  .pessoa:hover{background:#35373c}
-  .pessoa .nome{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .aovivo{font-size:11px;background:var(--perigo);padding:2px 5px;font-weight:700}
   #pedidos{border-bottom:1px solid var(--borda);margin-bottom:12px;padding-bottom:8px}
+  .pessoa{animation:entrar .35s ease-out}
+  .linha{display:flex;align-items:center;gap:8px;padding:6px 8px;width:100%;background:none;color:var(--texto);text-align:left;font-weight:400}
+  button.linha:hover:not(:disabled){background:#35373c;filter:none}
+  button.linha:active:not(:disabled){transform:none}
+  .nome{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{font-size:10px;font-weight:700;padding:2px 4px;background:#4e5058;flex:none}
+  .tag.vivo{background:var(--perigo)} .tag.adm{background:var(--destaque)}
+  .acoes{display:flex;gap:6px;flex-wrap:wrap;padding:2px 8px 8px 48px;animation:surgir .2s}
+
+  #barra{display:flex;gap:8px;justify-content:center;align-items:stretch;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));background:var(--escuro);flex:none}
+  #barra button,#barra select{min-height:44px}
+  #barra button{background:#4e5058;padding:8px 14px}
+  #barra button.ativo{background:#248046}
+  #barra button.perigo{background:var(--perigo)}
+  #barra select{width:auto;background:var(--painel)}
+  #btnPessoas{display:none}
+  .bolha{background:var(--perigo);padding:0 6px;margin-left:6px;font-size:12px;animation:pulsar 1s infinite}
+
+  #boasvindas{position:fixed;inset:0;z-index:30;background:var(--escuro);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-size:22px;font-weight:700;pointer-events:none;animation:sumir 1.6s forwards}
+  #boasvindas .avatar{width:96px;height:96px;font-size:44px;animation:pular .7s ease-out}
+  #janela{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+  #janela .caixa{max-height:90dvh;overflow:auto}
+  #janela .caixa>button{margin-top:8px}
+
+  @media(max-width:760px){
+    .sala{grid-template-columns:1fr}
+    #telas{grid-template-columns:1fr;padding:6px}
+    aside{position:absolute;inset:0 0 0 auto;width:min(300px,88%);z-index:10;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:-8px 0 24px #0008}
+    aside.aberto{transform:none;visibility:visible}
+    #btnPessoas{display:inline-block}
+    #barra{gap:4px;padding-left:4px;padding-right:4px}
+    #barra button,#barra select{flex:1;min-width:0;padding:6px 2px;font-size:12px}
+    #barra select{flex:1.3;padding:0}
+    .acoes button,.linha{min-height:40px}
+  }
+  @keyframes subir{from{opacity:0;transform:translateY(24px)}}
+  @keyframes entrar{from{opacity:0;transform:translateX(30px)}}
+  @keyframes surgir{from{opacity:0;transform:scale(.94)}}
+  @keyframes pular{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15) rotate(4deg)}100%{transform:none}}
+  @keyframes sumir{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+  @keyframes correr{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+  @keyframes pulsar{50%{opacity:.55}}
+  @media(prefers-reduced-motion:reduce){*,*::after{animation-duration:.01s!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -61,7 +110,7 @@
 <section id="entrada" class="centro">
   <div class="caixa">
     <h1>Sala de Telas</h1>
-    <p>Só transmissão de tela com o som do computador, sem microfone. Escolha um nick e uma cor.</p>
+    <p>Transmita sua tela e converse com a galera. Escolha um nick e uma cor.</p>
     <div class="previa"><div class="avatar" id="previa">?</div></div>
     <label for="nick">Seu nick</label>
     <input type="text" id="nick" maxlength="20" placeholder="Ex.: joaozinho" autocomplete="off">
@@ -80,8 +129,9 @@
 <!-- ESPERA -->
 <section id="espera" class="centro" hidden>
   <div class="caixa">
-    <h1 id="esperaTitulo">Conectando...</h1>
+    <h1 id="esperaTitulo"></h1>
     <p id="esperaTexto"></p>
+    <div class="carregando" id="carregando"></div>
     <button class="sec" onclick="location.reload()">Voltar</button>
   </div>
 </section>
@@ -90,20 +140,36 @@
 <section id="sala" hidden>
   <header>
     <strong>Sala de Telas <span id="contagem"></span></strong>
-    <div>
-      <button id="btnTransmitir">Transmitir minha tela</button>
-      <button class="sec" onclick="location.reload()">Sair</button>
-    </div>
   </header>
+  <div id="banner" hidden></div>
   <div class="sala">
     <main id="telas"><div class="vazio" id="vazio">Ninguém está transmitindo ainda.</div></main>
-    <aside>
+    <aside id="lateral">
       <div id="pedidos" hidden><h2>Querendo entrar</h2><div id="listaPedidos"></div></div>
       <h2>Na sala</h2>
       <div id="listaPessoas"></div>
     </aside>
   </div>
+  <nav id="barra">
+    <button id="btnMic">Falar</button>
+    <button id="btnTela">Transmitir tela</button>
+    <select id="qualidade" title="Qualidade da sua transmissão">
+      <option value="leve">Leve</option>
+      <option value="normal" selected>Normal</option>
+      <option value="alta">Alta</option>
+    </select>
+    <button id="btnPessoas">Pessoas</button>
+    <button id="btnSons">Sons: sim</button>
+    <button id="btnSair" class="perigo">Sair</button>
+  </nav>
 </section>
+
+<div id="janela" hidden><div class="caixa">
+  <h1>Quem vai ficar como ADM?</h1>
+  <p>Escolha antes de sair. A sala continua aberta.</p>
+  <div id="listaSucessor"></div>
+  <button class="sec" id="btnCancelar">Cancelar</button>
+</div></div>
 
 <!-- GERADOR DE SENHA (abra o site com #senha no final do link) -->
 <section id="gerador" class="centro" hidden>
@@ -125,60 +191,108 @@ const CONFIG = {
   // Identificador único da sua sala (não use o mesmo em outro site)
   sala: "telas-8a49115118c51e62",
   // Código da senha do ADM (para trocar, abra o site com #senha no final)
-  senhaHash: "f21d16628d0b532f30bf095adecb108db976e3b1b4d5fa2e6436c3b89cce1d7d",
+  senhaHash: "8f86ecd9fc338caa3049e2f37807a5c0d3405e84c91567c75a2543f247c34285",
   // Opções avançadas do PeerJS (deixe vazio). Aqui dá para colocar um servidor TURN.
   peer: {}
+};
+// Qualidade da transmissão (bits por segundo enviados para CADA pessoa assistindo)
+const QUALIDADES = {
+  leve:   { altura: 480,  fps: 15, bits: 600000 },
+  normal: { altura: 720,  fps: 30, bits: 1800000 },
+  alta:   { altura: 1080, fps: 30, bits: 4000000 }
 };
 // ========================================================
 
 const $ = id => document.getElementById(id);
-const ID_ADM = CONFIG.sala + "-adm";
+const ID_SALA = CONFIG.sala + "-v2";
 const CORES = ["#6c7cff","#e5484d","#30a46c","#f5a524","#d6409f","#00a2c7","#8e4ec6","#f76b15"];
 
-let cor = CORES[0], modoAdm = false, souAdm = false;
-let peer, meuId, conexaoAdm, minhaTela = null;
-let membros = [];                 // [{id, nick, cor, aoVivo}]
-const conexoes = new Map();       // ADM: id -> {conn, nick, cor, aprovado, aoVivo, visto}
-const enviando = new Map();       // id -> chamada com a minha tela
-const recebendo = new Map();      // id -> {chamada, stream}
-const aguardando = new Map();     // chamadas que chegaram antes da lista atualizar
+// Meu estado
+let cor = CORES[0], modoAdm = false, eu = { nick: "", cor: "", chave: "" };
+let peer, meuId = null, conn = null, hub = null;
+let dentro = false, encerrado = false, souAdm = false, souDono = false, assumindo = false;
+let membros = [], pendentes = [], copiaEstado = null, atrasoAssumir = 0;
+let ultimoSinal = 0, tentandoDesde = 0, caiuEm = 0;
+
+// Mídia
+let minhaTela = null, micro = null, microLigado = false;
+const vozSaida = new Map(), telaSaida = new Map();         // id -> chamada que eu fiz
+const vozEntrada = new Map(), telaEntrada = new Map();     // id -> {chamada, stream, audio}
+const esperandoChamada = new Map();                        // chamada de alguém ainda fora da lista
+const meusEspectadores = new Set(), assistindo = new Set();
+const mutados = new Set(), abertos = new Set();
 
 // ---------- Utilidades ----------
 const limparNick = n => String(n || "").trim().slice(0, 20);
 const corValida = c => /^#[0-9a-f]{6}$/i.test(c) ? c : CORES[0];
-const enviar = (conn, msg) => { if (conn && conn.open) conn.send(msg); };
+const enviar = (c, m) => { if (c && c.open) c.send(m); };
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+const sha256 = async t => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
 
-async function gerarHash(senha) {
+async function derivarChave(senha) {
   const enc = new TextEncoder();
-  const chave = await crypto.subtle.importKey("raw", enc.encode(senha), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt: enc.encode(CONFIG.sala), iterations: 310000 }, chave, 256);
-  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const base = await crypto.subtle.importKey("raw", enc.encode(senha), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: enc.encode(ID_SALA), iterations: 310000 }, base, 256));
 }
 
+function el(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+function botao(texto, classe, acao) {
+  const b = el("button", "mini " + classe, texto);
+  b.onclick = acao;
+  return b;
+}
+function avatar(p) {
+  const a = el("div", "avatar", (p.nick[0] || "?").toUpperCase());
+  a.style.background = p.cor;
+  return a;
+}
 function tela(nome) {
   for (const id of ["entrada", "espera", "sala", "gerador"]) $(id).hidden = id !== nome;
 }
-function aviso(titulo, texto) {
+function aviso(titulo, texto, carregando) {
   $("esperaTitulo").textContent = titulo;
   $("esperaTexto").textContent = texto;
+  $("carregando").hidden = !carregando;
   tela("espera");
 }
 function erro(texto) {
   $("erroEntrada").textContent = texto;
   $("erroEntrada").hidden = !texto;
 }
-function avatar(p) {
-  const a = document.createElement("div");
-  a.className = "avatar";
-  a.style.background = p.cor;
-  a.textContent = (p.nick[0] || "?").toUpperCase();
-  return a;
+function banner(texto) {
+  $("banner").textContent = texto;
+  $("banner").hidden = !texto;
 }
-function botao(texto, classe, acao) {
-  const b = document.createElement("button");
-  b.textContent = texto; b.className = "mini " + classe; b.onclick = acao;
-  return b;
+
+// ---------- Sons (gerados pelo próprio navegador) ----------
+let audioCtx = null, comSons = true;
+function ligarAudio() {
+  try {
+    audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch {}
+}
+const SONS = {
+  entrou: [523, 784], saiu: [523, 330], pedido: [880, 880, 1175], ligou: [440, 660],
+  mutou: [440, 294], aovivo: [392, 523, 659], clique: [600]
+};
+function som(nome) {
+  if (!comSons || !audioCtx) return;
+  SONS[nome].forEach((freq, i) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    const t = audioCtx.currentTime + i * .09;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(.08, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + .12);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t); o.stop(t + .13);
+  });
 }
 
 // ---------- Tela de entrada ----------
@@ -188,9 +302,9 @@ function atualizarPrevia() {
   document.querySelectorAll(".cor").forEach(b => b.classList.toggle("sel", b.dataset.cor === cor));
 }
 for (const c of CORES) {
-  const b = document.createElement("button");
-  b.className = "cor"; b.style.background = c; b.dataset.cor = c; b.title = c;
-  b.onclick = () => { cor = c; atualizarPrevia(); };
+  const b = el("button", "cor");
+  b.style.background = c; b.dataset.cor = c; b.title = c;
+  b.onclick = () => { cor = c; atualizarPrevia(); ligarAudio(); som("clique"); };
   $("cores").insertBefore(b, $("corLivre"));
 }
 $("corLivre").oninput = e => { cor = e.target.value; atualizarPrevia(); };
@@ -198,13 +312,15 @@ $("nick").oninput = atualizarPrevia;
 try {
   $("nick").value = localStorage.getItem("nick") || "";
   cor = corValida(localStorage.getItem("cor"));
+  comSons = localStorage.getItem("sons") !== "nao";
+  $("btnSons").textContent = comSons ? "Sons: sim" : "Sons: não";
 } catch {}
 atualizarPrevia();
 
 $("btnModo").onclick = () => {
   modoAdm = !modoAdm;
   $("campoSenha").hidden = !modoAdm;
-  $("btnEntrar").textContent = modoAdm ? "Abrir a sala" : "Pedir para entrar";
+  $("btnEntrar").textContent = modoAdm ? "Entrar como ADM" : "Pedir para entrar";
   $("btnModo").textContent = modoAdm ? "Sou convidado" : "Sou o ADM";
   erro("");
 };
@@ -213,288 +329,638 @@ $("btnEntrar").onclick = async () => {
   const nick = limparNick($("nick").value);
   if (!nick) return erro("Coloque um nick.");
   if (typeof Peer === "undefined") return erro("Não carregou a biblioteca. Recarregue a página.");
+  ligarAudio();
   erro("");
   try { localStorage.setItem("nick", nick); localStorage.setItem("cor", cor); } catch {}
-  if (!modoAdm) return entrarConvidado(nick);
-  $("btnEntrar").disabled = true;
-  const certo = await gerarHash($("senha").value) === CONFIG.senhaHash;
-  $("btnEntrar").disabled = false;
-  if (!certo) return erro("Senha errada.");
-  abrirSala(nick);
+  eu = { nick, cor, chave: "" };
+  if (modoAdm) {
+    $("btnEntrar").disabled = true;
+    const chave = await derivarChave($("senha").value);
+    const certo = await sha256(chave) === CONFIG.senhaHash;
+    $("btnEntrar").disabled = false;
+    if (!certo) return erro("Senha errada.");
+    eu.chave = chave;
+  }
+  iniciar();
 };
 for (const id of ["nick", "senha"]) $(id).onkeydown = e => { if (e.key === "Enter") $("btnEntrar").click(); };
 
-// ---------- ADM ----------
-function abrirSala(nick) {
-  souAdm = true;
-  aviso("Abrindo a sala...", "");
-  peer = new Peer(ID_ADM, CONFIG.peer);
-  peer.on("open", id => {
-    meuId = id;
-    conexoes.set(id, { nick, cor, aprovado: true, aoVivo: false });
-    tela("sala");
-    publicarLista();
+// =====================================================================
+//  CENTRAL DA SALA: roda no navegador de um dos ADMs (o "dono").
+//  Ela só organiza quem está na sala; voz e tela vão direto entre as pessoas.
+// =====================================================================
+function criarCentral(estado, aoAbrir, aoFalhar) {
+  const p = new Peer(ID_SALA, CONFIG.peer);
+  const online = new Map();   // id -> {conn, nick, cor, aprovado, aoVivo, mudo, visto}
+  const aprovados = new Map(Object.entries(estado?.aprovados || {})); // id -> {admin}
+  let aberta = false, fechando = false, relogio;
+
+  // Quem já estava na sala continua na lista por 15s enquanto reconecta (voz e tela não caem na troca de ADM)
+  for (const x of estado?.membros || [])
+    online.set(x.id, { conn: null, nick: x.nick, cor: x.cor, aprovado: true, aoVivo: x.aoVivo, mudo: x.mudo, visto: Date.now() - 30000 });
+
+  const foto = () => ({
+    aprovados: Object.fromEntries(aprovados),
+    membros: [...online].filter(([id, m]) => m.aprovado && id !== meuId)
+      .map(([id, m]) => ({ id, nick: m.nick, cor: m.cor, aoVivo: m.aoVivo, mudo: m.mudo }))
   });
-  peer.on("connection", receberConvidado);
-  prepararPeer();
 
-  // Remove quem caiu sem avisar
-  setInterval(() => {
-    for (const [id, p] of conexoes)
-      if (p.conn && Date.now() - p.visto > 45000) remover(id);
-  }, 5000);
-}
-
-function receberConvidado(conn) {
-  conn.on("data", m => {
-    if (!m || typeof m !== "object") return;
-    let p = conexoes.get(conn.peer);
-    if (m.t === "pedir" && !p) {
-      const nick = limparNick(m.nick);
-      if (!nick || conexoes.size > 30) return conn.close();
-      conexoes.set(conn.peer, { conn, nick, cor: corValida(m.cor), aprovado: false, aoVivo: false, visto: Date.now() });
-      desenharPedidos();
-      return;
-    }
-    if (!p || p.conn !== conn) return;
-    p.visto = Date.now();
-    if (m.t === "aovivo" && p.aprovado) { p.aoVivo = !!m.ligado; publicarLista(); }
-  });
-  const saiu = () => { const p = conexoes.get(conn.peer); if (p && p.conn === conn) remover(conn.peer); };
-  conn.on("close", saiu);
-  conn.on("error", saiu);
-}
-
-function aprovar(id) {
-  const p = conexoes.get(id);
-  if (!p) return;
-  p.aprovado = true;
-  enviar(p.conn, { t: "aprovado" });
-  desenharPedidos();
-  publicarLista();
-}
-
-function remover(id, motivo) {
-  const p = conexoes.get(id);
-  if (!p) return;
-  conexoes.delete(id);
-  if (motivo) enviar(p.conn, { t: motivo });
-  setTimeout(() => p.conn.close(), 500); // dá tempo da mensagem chegar
-  desenharPedidos();
-  if (p.aprovado) publicarLista();
-}
-
-function publicarLista() {
-  const lista = [...conexoes].filter(([, p]) => p.aprovado)
-    .map(([id, p]) => ({ id, nick: p.nick, cor: p.cor, aoVivo: p.aoVivo }));
-  for (const p of conexoes.values()) if (p.aprovado) enviar(p.conn, { t: "lista", lista });
-  atualizarLista(lista);
-}
-
-function desenharPedidos() {
-  const pendentes = [...conexoes].filter(([, p]) => !p.aprovado);
-  $("pedidos").hidden = !pendentes.length;
-  $("listaPedidos").replaceChildren(...pendentes.map(([id, p]) => {
-    const linha = document.createElement("div");
-    linha.className = "pessoa";
-    const nome = document.createElement("span");
-    nome.className = "nome"; nome.textContent = p.nick;
-    linha.append(avatar(p), nome,
-      botao("Aceitar", "ok", () => aprovar(id)),
-      botao("Recusar", "perigo", () => remover(id, "recusado")));
-    return linha;
-  }));
-  document.title = pendentes.length ? `(${pendentes.length}) Sala de Telas` : "Sala de Telas";
-}
-
-// ---------- Convidado ----------
-function entrarConvidado(nick) {
-  aviso("Conectando...", "");
-  let fim = false;
-  const encerrar = (titulo, texto) => {
-    if (fim) return;
-    fim = true;
-    pararTransmissao();
-    peer.destroy();
-    aviso(titulo, texto);
+  const salvar = () => {
+    try { localStorage.setItem("central", JSON.stringify({ quando: Date.now(), ...foto() })); } catch {}
   };
-  peer = new Peer(CONFIG.peer);
-  prepararPeer(() => encerrar("Sala fechada", "O ADM ainda não abriu a sala. Tente de novo daqui a pouco."));
-  peer.once("open", id => {
-    meuId = id;
-    conexaoAdm = peer.connect(ID_ADM, { reliable: true });
-    conexaoAdm.on("open", () => {
-      enviar(conexaoAdm, { t: "pedir", nick, cor });
-      aviso("Aguardando o ADM", "Seu pedido foi enviado. Deixe esta página aberta.");
-      setInterval(() => enviar(conexaoAdm, { t: "ping" }), 5000);
-    });
-    conexaoAdm.on("data", m => {
-      if (m.t === "aprovado") tela("sala");
-      if (m.t === "lista") atualizarLista(m.lista);
-      if (m.t === "recusado") encerrar("Pedido recusado", "O ADM não liberou a sua entrada.");
-      if (m.t === "removido") encerrar("Você foi removido", "O ADM tirou você da sala.");
-    });
-    // pequeno atraso para a mensagem "recusado/removido" chegar primeiro
-    conexaoAdm.on("close", () => setTimeout(() => encerrar("Sala encerrada", "A conexão com o ADM caiu."), 300));
+  const ehAdm = id => !!aprovados.get(id)?.admin;
+
+  function publicar() {
+    if (fechando) return; // fechando a central: não manda lista pela metade
+    const lista = [], fila = [];
+    for (const [id, m] of online) {
+      if (m.aprovado) lista.push({ id, nick: m.nick, cor: m.cor, admin: ehAdm(id), dono: id === meuId, aoVivo: m.aoVivo, mudo: m.mudo });
+      else fila.push({ id, nick: m.nick, cor: m.cor });
+    }
+    for (const [id, m] of online) {
+      if (!m.aprovado) continue;
+      enviar(m.conn, { t: "lista", lista });
+      if (ehAdm(id)) enviar(m.conn, { t: "admin", pendentes: fila, estado: foto() });
+    }
+    salvar();
+  }
+
+  function tirar(id, motivo) {
+    const m = online.get(id);
+    if (!m) return;
+    online.delete(id);
+    if (motivo) { aprovados.delete(id); enviar(m.conn, { t: motivo }); setTimeout(() => m.conn?.close(), 500); }
+    else m.conn?.close();
+    publicar();
+  }
+
+  async function receber(c, msg) {
+    if (!msg || typeof msg !== "object") return;
+    const id = c.peer;
+    let m = online.get(id);
+
+    if (msg.t === "oi") {
+      const nick = limparNick(msg.nick);
+      if (!nick || (!m && online.size > 30)) return c.close();
+      if (msg.chave && await sha256(String(msg.chave)) === CONFIG.senhaHash) aprovados.set(id, { admin: true });
+      m = { conn: c, nick, cor: corValida(msg.cor), aprovado: aprovados.has(id), aoVivo: !!msg.aoVivo, mudo: msg.mudo !== false, visto: Date.now() };
+      online.set(id, m);
+      if (m.aprovado) enviar(c, { t: "aprovado" });
+      return publicar();
+    }
+    if (!m || m.conn !== c) return;
+    m.visto = Date.now();
+    if (msg.t === "ping") return enviar(c, { t: "pong" });
+    if (!m.aprovado) return;
+
+    if (msg.t === "status") { m.aoVivo = !!msg.aoVivo; m.mudo = !!msg.mudo; publicar(); }
+    else if (msg.t === "assistir") enviar(online.get(msg.alvo)?.conn, { t: "espectador", id, quer: !!msg.quer });
+    else if (msg.t === "cmd" && ehAdm(id)) comando(id, msg.acao, msg.alvo);
+  }
+
+  function comando(quem, acao, alvo) {
+    const m = online.get(alvo);
+    if (!m) return;
+    if (acao === "aceitar" && !m.aprovado) {
+      m.aprovado = true;
+      aprovados.set(alvo, { admin: false });
+      enviar(m.conn, { t: "aprovado" });
+      publicar();
+    } else if (acao === "recusar" && !m.aprovado) tirar(alvo, "recusado");
+    else if (acao === "remover" && m.aprovado && alvo !== meuId && alvo !== quem) tirar(alvo, "removido");
+    else if (acao === "promover" && m.aprovado) { aprovados.set(alvo, { admin: true }); publicar(); }
+    else if (acao === "rebaixar" && m.aprovado && alvo !== meuId) { aprovados.set(alvo, { admin: false }); publicar(); }
+  }
+
+  p.on("open", () => {
+    aberta = true;
+    relogio = setInterval(() => {
+      for (const [id, m] of online) if (Date.now() - m.visto > 45000) tirar(id);
+    }, 5000);
+    aoAbrir(central);
   });
+  p.on("connection", c => {
+    c.on("data", msg => receber(c, msg));
+    const saiu = () => { if (online.get(c.peer)?.conn === c) tirar(c.peer); };
+    c.on("close", saiu);
+    c.on("error", saiu);
+  });
+  p.on("disconnected", () => setTimeout(() => { if (!p.destroyed) p.reconnect(); }, 2000));
+  p.on("error", e => { if (!aberta) { p.destroy(); aoFalhar(e.type); } });
+
+  const central = {
+    // passa a central para outra pessoa
+    passar(alvo) {
+      if (!online.get(alvo)?.aprovado) return false;
+      aprovados.set(alvo, { admin: true });
+      const est = foto(); // já sem mim
+      for (const [id, m] of online)
+        enviar(m.conn, id === alvo ? { t: "assumir", estado: est } : { t: "passando" });
+      try { localStorage.removeItem("central"); } catch {}
+      return true;
+    },
+    fechar() { fechando = true; clearInterval(relogio); p.destroy(); }
+  };
+  return central;
 }
 
-// ---------- Conexão e vídeo ----------
-function prepararPeer(aoNaoEncontrarAdm) {
-  peer.on("call", chamada => {
-    // só aceita tela de quem foi liberado pelo ADM
-    if (membros.some(p => p.id === chamada.peer)) atender(chamada);
-    else aguardando.set(chamada.peer, chamada);
-  });
+// =====================================================================
+//  PARTICIPANTE
+// =====================================================================
+function iniciar() {
+  aviso("Conectando...", "", true);
+  peer = new Peer(CONFIG.peer);
+  peer.on("call", receberChamada);
   peer.on("disconnected", () => setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 2000));
   peer.on("error", e => {
-    if (e.type === "unavailable-id") aviso("A sala já está aberta", "Feche a outra aba de ADM, espere alguns segundos e tente de novo.");
-    else if (e.type === "peer-unavailable") { if (aoNaoEncontrarAdm && !conexaoAdm?.open) aoNaoEncontrarAdm(); }
-    else if (!meuId) aviso("Não foi possível conectar", "Verifique sua internet e recarregue a página. (" + e.type + ")");
+    if (e.type === "peer-unavailable") {
+      if (!String(e.message).includes(ID_SALA)) return;
+      conn = null;
+      if (!dentro) falhar("Sala fechada", "O ADM ainda não abriu a sala. Tente de novo daqui a pouco.");
+    } else if (!meuId) falhar("Não foi possível conectar", "Verifique sua internet e tente de novo. (" + e.type + ")");
     else console.warn(e);
+  });
+  peer.once("open", id => {
+    meuId = id;
+    if (eu.chave) {
+      // Sou ADM: tento abrir a sala. Se outro ADM já abriu, só entro nela.
+      let salvo = null;
+      try { salvo = JSON.parse(localStorage.getItem("central")); } catch {}
+      if (salvo && Date.now() - salvo.quando > 12 * 3600e3) salvo = null;
+      criarCentral(salvo, c => { hub = c; souDono = true; conectar(); }, () => conectar());
+    } else conectar();
+    setInterval(manter, 2000);
   });
 }
 
-function atender(chamada) {
-  fecharRecebida(chamada.peer);
-  const item = { chamada, stream: null };
-  recebendo.set(chamada.peer, item);
-  chamada.on("stream", s => { item.stream = s; desenharTelas(); });
-  chamada.answer();
+function falhar(titulo, texto) {
+  if (encerrado) return;
+  encerrado = true;
+  pararTela();
+  micro?.getTracks().forEach(t => t.stop());
+  $("janela").hidden = true;
+  aviso(titulo, texto);
+  setTimeout(() => { hub?.fechar(); peer.destroy(); }, 100);
 }
 
-function fecharRecebida(id) {
-  const item = recebendo.get(id);
-  if (!item) return;
-  recebendo.delete(id);
-  item.chamada.close();
+function conectar() {
+  if (encerrado || !meuId) return;
+  tentandoDesde = Date.now();
+  const c = peer.connect(ID_SALA, { reliable: true });
+  conn = c;
+  c.on("open", () => {
+    ultimoSinal = Date.now();
+    enviar(c, { t: "oi", nick: eu.nick, cor: eu.cor, chave: eu.chave, aoVivo: !!minhaTela, mudo: !microLigado });
+    if (!dentro) aviso("Aguardando o ADM", "Seu pedido foi enviado. Deixe esta página aberta.", true);
+  });
+  c.on("data", m => { if (conn === c) receber(m); });
+  const caiu = () => setTimeout(() => {
+    if (conn !== c || encerrado) return;
+    conn = null;
+    perdeuCentral();
+  }, 300);
+  c.on("close", caiu);
+  c.on("error", caiu);
 }
 
+function perdeuCentral() {
+  if (!dentro) return falhar("Sala encerrada", "A conexão com o ADM caiu.");
+  caiuEm ||= Date.now();
+  banner("Reconectando à sala... voz e telas já abertas continuam.");
+}
+
+// roda a cada 2s: mantém a conexão viva e reconecta se precisar
+function manter() {
+  if (encerrado) return;
+  if (conn?.open) {
+    if (Date.now() - ultimoSinal > 30000) { conn.close(); conn = null; return perdeuCentral(); }
+    if (Date.now() - ultimoSinal > 6000) enviar(conn, { t: "ping" });
+    return;
+  }
+  if (conn && Date.now() - tentandoDesde < 8000) return;
+  // Se o dono caiu sem avisar, outro ADM assume a sala
+  if (dentro && souAdm && !hub && caiuEm && copiaEstado) {
+    const ordem = membros.filter(p => p.admin && !p.dono).findIndex(p => p.id === meuId);
+    if (Date.now() - caiuEm > 4000 + Math.max(0, ordem) * 6000 + atrasoAssumir) assumir(copiaEstado);
+  }
+  if (!assumindo) conectar();
+}
+
+function assumir(estado, tentativa = 0) {
+  if (encerrado || hub) return;
+  assumindo = true;
+  criarCentral(estado, c => {
+    hub = c; souDono = true; souAdm = true; assumindo = false;
+    conn?.close(); conn = null;
+    conectar();
+    som("ligou");
+  }, () => {
+    if (tentativa < 10) setTimeout(() => assumir(estado, tentativa + 1), 1500);
+    else { assumindo = false; }
+  });
+}
+
+function receber(m) {
+  if (!m || typeof m !== "object" || encerrado) return;
+  ultimoSinal = Date.now();
+  if (m.t === "aprovado") {
+    if (!dentro) entrouNaSala();
+    caiuEm = 0; atrasoAssumir = 0; banner("");
+    // refaz meus pedidos de "assistir" depois de reconectar
+    for (const id of assistindo) enviar(conn, { t: "assistir", alvo: id, quer: true });
+  }
+  else if (m.t === "lista") atualizarLista(m.lista);
+  else if (m.t === "admin") {
+    if (m.pendentes.some(p => !pendentes.some(a => a.id === p.id))) som("pedido");
+    pendentes = m.pendentes; copiaEstado = m.estado;
+    desenharPedidos();
+  }
+  else if (m.t === "espectador") {
+    if (m.quer) meusEspectadores.add(m.id);
+    else { meusEspectadores.delete(m.id); fecharSaida(telaSaida, m.id); }
+    chamarQuemFalta(); desenharTelas();
+  }
+  else if (m.t === "assumir") assumir(m.estado);
+  else if (m.t === "passando") atrasoAssumir = 20000;
+  else if (m.t === "recusado") falhar("Pedido recusado", "O ADM não liberou a sua entrada.");
+  else if (m.t === "removido") falhar("Você foi removido", "Um ADM tirou você da sala.");
+}
+
+function entrouNaSala() {
+  dentro = true;
+  tela("sala");
+  const b = el("div"); b.id = "boasvindas";
+  b.append(avatar(eu), el("div", "", "Bem-vindo, " + eu.nick + "!"));
+  document.body.append(b);
+  setTimeout(() => b.remove(), 1700);
+  som("entrou");
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    $("btnTela").disabled = true;
+    $("btnTela").textContent = "Tela: só no PC";
+    $("qualidade").hidden = true;
+  }
+}
+
+const enviarStatus = () => enviar(conn, { t: "status", aoVivo: !!minhaTela, mudo: !microLigado });
+const comando = (acao, alvo) => { enviar(conn, { t: "cmd", acao, alvo }); som("clique"); };
+
+// ---------- Lista de pessoas ----------
 function atualizarLista(lista) {
   const antes = new Map(membros.map(p => [p.id, p]));
-  membros = lista;
   const agora = new Map(lista.map(p => [p.id, p]));
+  membros = lista;
+
+  if (antes.size) {
+    if (lista.some(p => !antes.has(p.id) && p.id !== meuId)) som("entrou");
+    else if ([...antes.keys()].some(id => !agora.has(id))) som("saiu");
+    if (lista.some(p => p.aoVivo && p.id !== meuId && antes.has(p.id) && !antes.get(p.id).aoVivo)) som("aovivo");
+  }
+  souAdm = !!agora.get(meuId)?.admin;
+  souDono = !!hub;
+  if (!souAdm) { pendentes = []; copiaEstado = null; desenharPedidos(); }
 
   for (const [id, p] of antes) {
-    const novo = agora.get(id);
-    if (!novo || (p.aoVivo && !novo.aoVivo)) fecharRecebida(id);
+    const n = agora.get(id);
+    if (!n) {
+      fecharEntrada(vozEntrada, id); fecharSaida(vozSaida, id); fecharSaida(telaSaida, id);
+      meusEspectadores.delete(id); mutados.delete(id); abertos.delete(id);
+    }
+    if (!n || (p.aoVivo && !n.aoVivo)) { fecharEntrada(telaEntrada, id); assistindo.delete(id); }
   }
-  for (const [id, chamada] of aguardando)
-    if (agora.has(id)) { aguardando.delete(id); atender(chamada); }
-  for (const [id, chamada] of enviando)
-    if (!agora.has(id)) { chamada.close(); enviando.delete(id); }
+  for (const [chave, chamada] of esperandoChamada)
+    if (agora.has(chamada.peer)) { esperandoChamada.delete(chave); atender(chamada); }
 
   chamarQuemFalta();
   desenharPessoas();
   desenharTelas();
 }
 
-function chamarQuemFalta() {
-  if (!minhaTela) return;
-  for (const p of membros)
-    if (p.id !== meuId && !enviando.has(p.id)) enviando.set(p.id, peer.call(p.id, minhaTela));
+// Atualiza a lista sem recriar quem já estava (assim a animação só roda em quem entra)
+function sincronizar(caixa, itens, criar, atualizar) {
+  const atuais = new Map([...caixa.children].map(e => [e.dataset.id, e]));
+  for (const item of itens) {
+    let e = atuais.get(item.id);
+    if (!e) { e = criar(item); e.dataset.id = item.id; caixa.append(e); }
+    atuais.delete(item.id);
+    atualizar(e, item);
+  }
+  atuais.forEach(e => e.remove());
 }
 
 function desenharPessoas() {
   $("contagem").textContent = `(${membros.length})`;
-  $("listaPessoas").replaceChildren(...membros.map(p => {
-    const linha = document.createElement("div");
-    linha.className = "pessoa";
-    const nome = document.createElement("span");
-    nome.className = "nome";
-    nome.textContent = p.nick + (p.id === ID_ADM ? " · ADM" : "") + (p.id === meuId ? " (você)" : "");
-    linha.append(avatar(p), nome);
-    if (p.aoVivo) {
-      const v = document.createElement("span");
-      v.className = "aovivo"; v.textContent = "AO VIVO";
-      linha.append(v);
-    }
-    if (souAdm && p.id !== meuId) linha.append(botao("Remover", "sec", () => remover(p.id, "removido")));
-    return linha;
-  }));
-}
+  sincronizar($("listaPessoas"), membros, () => {
+    const d = el("div", "pessoa");
+    d.append(el("button", "linha"), el("div", "acoes"));
+    return d;
+  }, (d, p) => {
+    const linha = d.firstChild, acoes = d.lastChild, meu = p.id === meuId;
+    linha.replaceChildren(avatar(p), el("span", "nome", p.nick + (meu ? " (você)" : "")));
+    if (p.admin) linha.append(el("span", "tag adm", "ADM"));
+    if (p.aoVivo) linha.append(el("span", "tag vivo", "AO VIVO"));
+    if (mutados.has(p.id)) linha.append(el("span", "tag", "SILENCIADO"));
+    else if (p.mudo) linha.append(el("span", "tag", "MUDO"));
+    linha.onclick = () => { abertos.has(p.id) ? abertos.delete(p.id) : abertos.add(p.id); desenharPessoas(); };
 
-function desenharTelas() {
-  const area = $("telas");
-  const mostrar = new Map();
-  if (minhaTela) mostrar.set(meuId, minhaTela);
-  for (const [id, item] of recebendo) if (item.stream) mostrar.set(id, item.stream);
-
-  area.querySelectorAll(".tela").forEach(el => { if (!mostrar.has(el.dataset.id)) el.remove(); });
-  for (const [id, stream] of mostrar) {
-    let el = [...area.querySelectorAll(".tela")].find(x => x.dataset.id === id);
-    if (!el) {
-      el = document.createElement("div");
-      el.className = "tela"; el.dataset.id = id;
-      const video = document.createElement("video");
-      video.autoplay = true; video.muted = true; video.playsInline = true;
-      video.title = "Clique para tela cheia";
-      video.onclick = () => (video.requestFullscreen || video.webkitEnterFullscreen)?.call(video);
-      el.append(video, document.createElement("span"));
-      if (id !== meuId) { // a própria tela fica sempre muda, para não dar eco
-        const som = botao("Ativar som", "", () => {
-          video.muted = !video.muted;
-          som.textContent = video.muted ? "Ativar som" : "Desativar som";
-          video.play().catch(() => {});
-        });
-        el.append(som);
+    const botoes = [];
+    if (!meu) {
+      botoes.push(botao(mutados.has(p.id) ? "Ouvir de novo" : "Silenciar para mim", "sec", () => silenciar(p.id)));
+      if (souAdm && !p.dono) {
+        botoes.push(botao(p.admin ? "Tirar ADM" : "Tornar ADM", "", () => comando(p.admin ? "rebaixar" : "promover", p.id)));
+        botoes.push(botao("Remover", "perigo", () => comando("remover", p.id)));
       }
-      area.append(el);
     }
-    const video = el.querySelector("video");
-    if (video.srcObject !== stream) { video.srcObject = stream; video.play().catch(() => {}); }
-    const p = membros.find(x => x.id === id);
-    el.querySelector("span").textContent = id === meuId ? "Sua tela" : (p ? p.nick : "");
-  }
-  $("vazio").hidden = mostrar.size > 0;
+    acoes.replaceChildren(...botoes);
+    acoes.hidden = !abertos.has(p.id) || !botoes.length;
+  });
 }
 
-function avisarAoVivo(ligado) {
-  if (souAdm) { conexoes.get(meuId).aoVivo = ligado; publicarLista(); }
-  else enviar(conexaoAdm, { t: "aovivo", ligado });
+function silenciar(id) {
+  mutados.has(id) ? mutados.delete(id) : mutados.add(id);
+  const v = vozEntrada.get(id);
+  if (v?.audio) v.audio.muted = mutados.has(id);
+  const video = telaEntrada.get(id)?.video;
+  if (video) video.muted = mutados.has(id);
+  som("mutou");
+  desenharPessoas(); desenharTelas();
 }
+
+function desenharPedidos() {
+  $("pedidos").hidden = !pendentes.length;
+  sincronizar($("listaPedidos"), pendentes, p => {
+    const d = el("div", "pessoa");
+    const linha = el("div", "linha");
+    linha.append(avatar(p), el("span", "nome", p.nick));
+    const acoes = el("div", "acoes");
+    acoes.append(botao("Aceitar", "ok", () => comando("aceitar", p.id)), botao("Recusar", "perigo", () => comando("recusar", p.id)));
+    d.append(linha, acoes);
+    return d;
+  }, () => {});
+  $("btnPessoas").replaceChildren("Pessoas", ...(pendentes.length ? [el("span", "bolha", pendentes.length)] : []));
+  document.title = pendentes.length ? `(${pendentes.length}) Sala de Telas` : "Sala de Telas";
+}
+
+// ---------- Voz e tela ----------
+function chamarQuemFalta() {
+  for (const p of membros) {
+    if (p.id === meuId) continue;
+    if (micro && !vozSaida.has(p.id)) vozSaida.set(p.id, peer.call(p.id, micro, { metadata: { tipo: "voz" } }));
+    if (minhaTela && meusEspectadores.has(p.id) && !telaSaida.has(p.id)) {
+      const c = peer.call(p.id, minhaTela, { metadata: { tipo: "tela" } });
+      telaSaida.set(p.id, c);
+      aplicarQualidade(c);
+    }
+  }
+}
+
+function fecharSaida(mapa, id) { mapa.get(id)?.close(); mapa.delete(id); }
+
+function fecharEntrada(mapa, id) {
+  const item = mapa.get(id);
+  if (!item) return;
+  mapa.delete(id);
+  item.chamada.close();
+  if (item.audio) item.audio.srcObject = null;
+  pararMedidor(id, mapa);
+}
+
+function receberChamada(chamada) {
+  // só aceita mídia de quem está na sala
+  if (membros.some(p => p.id === chamada.peer)) atender(chamada);
+  else esperandoChamada.set(chamada.peer + chamada.metadata?.tipo, chamada);
+}
+
+function atender(chamada) {
+  const id = chamada.peer;
+  const tipo = chamada.metadata?.tipo;
+  if (tipo === "tela" && !assistindo.has(id)) return chamada.close();
+  const mapa = tipo === "tela" ? telaEntrada : vozEntrada;
+  fecharEntrada(mapa, id);
+  const item = { chamada, stream: null };
+  mapa.set(id, item);
+  chamada.on("stream", s => {
+    if (mapa.get(id) !== item) return;
+    item.stream = s;
+    if (tipo === "tela") return desenharTelas();
+    item.audio ||= new Audio();
+    item.audio.srcObject = s;
+    item.audio.muted = mutados.has(id);
+    tocar(item.audio);
+    medir(id, s);
+  });
+  chamada.answer();
+}
+
+function tocar(midia) {
+  midia.play().catch(() => {
+    banner("Toque aqui para ativar o som");
+    $("banner").onclick = () => {
+      ligarAudio();
+      for (const v of vozEntrada.values()) v.audio?.play().catch(() => {});
+      document.querySelectorAll("video").forEach(v => v.play().catch(() => {}));
+      banner("");
+    };
+  });
+}
+
+// Borda verde em quem está falando
+const medidores = new Map();
+function medir(id, stream) {
+  if (!audioCtx) return;
+  pararMedidor(id);
+  const fonte = audioCtx.createMediaStreamSource(stream), analise = audioCtx.createAnalyser();
+  analise.fftSize = 256;
+  fonte.connect(analise);
+  medidores.set(id, { fonte, analise, dados: new Uint8Array(analise.fftSize) });
+}
+function pararMedidor(id, mapa) {
+  if (mapa && mapa !== vozEntrada) return;
+  medidores.get(id)?.fonte.disconnect();
+  medidores.delete(id);
+}
+setInterval(() => {
+  if (!dentro || document.hidden) return;
+  for (const linha of $("listaPessoas").children) {
+    const id = linha.dataset.id, m = medidores.get(id);
+    let falando = false;
+    if (m && (id !== meuId || microLigado)) {
+      m.analise.getByteTimeDomainData(m.dados);
+      falando = m.dados.some(v => Math.abs(v - 128) > 8);
+    }
+    linha.classList.toggle("falando", falando);
+  }
+}, 150);
+
+// Microfone
+$("btnMic").onclick = async () => {
+  ligarAudio();
+  if (!micro) {
+    $("btnMic").disabled = true;
+    try {
+      micro = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch {
+      return alert("Não consegui usar o microfone. Libere a permissão no navegador.");
+    } finally { $("btnMic").disabled = false; }
+    medir(meuId, micro);
+  }
+  microLigado = !microLigado;
+  micro.getAudioTracks()[0].enabled = microLigado;
+  $("btnMic").textContent = microLigado ? "Mutar" : "Desmutar";
+  $("btnMic").className = microLigado ? "ativo" : "perigo";
+  som(microLigado ? "ligou" : "mutou");
+  chamarQuemFalta();
+  enviarStatus();
+};
+
+// Qualidade: limita o envio para não travar
+async function aplicarQualidade(chamada, tentativa = 0) {
+  const q = QUALIDADES[$("qualidade").value];
+  const envio = chamada.peerConnection?.getSenders().find(s => s.track?.kind === "video");
+  if (!envio) return;
+  try {
+    const par = envio.getParameters();
+    if (!par.encodings?.length) throw new Error("ainda negociando");
+    const altura = envio.track.getSettings().height || q.altura;
+    Object.assign(par.encodings[0], { maxBitrate: q.bits, maxFramerate: q.fps, scaleResolutionDownBy: Math.max(1, altura / q.altura) });
+    await envio.setParameters(par);
+  } catch {
+    if (tentativa < 8) setTimeout(() => aplicarQualidade(chamada, tentativa + 1), 700);
+  }
+}
+$("qualidade").onchange = () => {
+  const q = QUALIDADES[$("qualidade").value];
+  minhaTela?.getVideoTracks()[0].applyConstraints({ frameRate: q.fps }).catch(() => {});
+  telaSaida.forEach(c => aplicarQualidade(c));
+};
 
 async function transmitir() {
-  if (!navigator.mediaDevices?.getDisplayMedia)
-    return alert("Este aparelho não permite transmitir a tela. Use um computador (Chrome, Edge ou Firefox).");
+  const q = QUALIDADES[$("qualidade").value];
   try {
-    minhaTela = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 },
-      // som do computador (nunca o microfone), sem filtros de voz
+    minhaTela = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: q.fps, width: { max: 1920 }, height: { max: 1080 } },
+      // som do computador, sem filtros de voz
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, restrictOwnAudio: true },
       systemAudio: "include"
     });
   } catch { return; } // cancelou
-  minhaTela.getVideoTracks()[0].onended = pararTransmissao;
-  $("btnTransmitir").textContent = "Parar transmissão";
-  $("btnTransmitir").className = "perigo";
+  minhaTela.getVideoTracks()[0].onended = pararTela;
+  $("btnTela").textContent = "Parar tela";
+  $("btnTela").className = "perigo";
   if (!minhaTela.getAudioTracks().length)
-    alert("Sua tela está sendo transmitida SEM som. Para enviar o som, pare, transmita de novo e marque a opção de compartilhar áudio.");
-  avisarAoVivo(true);
-  chamarQuemFalta();
+    banner("Sua tela está indo SEM o som do PC. Para enviar som, transmita de novo e marque o áudio."),
+    setTimeout(() => { if (conn?.open) banner(""); }, 6000);
+  som("aovivo");
+  enviarStatus();
   desenharTelas();
 }
-
-function pararTransmissao() {
+function pararTela() {
   if (!minhaTela) return;
   minhaTela.getTracks().forEach(t => t.stop());
   minhaTela = null;
-  for (const c of enviando.values()) c.close();
-  enviando.clear();
-  $("btnTransmitir").textContent = "Transmitir minha tela";
-  $("btnTransmitir").className = "";
-  avisarAoVivo(false);
+  telaSaida.forEach(c => c.close());
+  telaSaida.clear(); meusEspectadores.clear();
+  $("btnTela").textContent = "Transmitir tela";
+  $("btnTela").className = "";
+  enviarStatus();
   desenharTelas();
 }
-$("btnTransmitir").onclick = () => minhaTela ? pararTransmissao() : transmitir();
+$("btnTela").onclick = () => { ligarAudio(); minhaTela ? pararTela() : transmitir(); };
 
-window.addEventListener("pagehide", () => peer?.destroy());
+// A tela dos outros só é baixada se você clicar em "Assistir" (economiza internet)
+function assistir(id, quer) {
+  if (quer) assistindo.add(id);
+  else { assistindo.delete(id); fecharEntrada(telaEntrada, id); }
+  enviar(conn, { t: "assistir", alvo: id, quer });
+  som("clique");
+  desenharTelas();
+}
+
+function desenharTelas() {
+  const itens = membros.filter(p => p.id === meuId ? minhaTela : p.aoVivo);
+  const area = $("telas");
+  const caixa = new Map([...area.querySelectorAll(".tela")].map(e => [e.dataset.id, e]));
+  for (const p of itens) {
+    let d = caixa.get(p.id);
+    caixa.delete(p.id);
+    if (!d) { d = el("div", "tela"); d.dataset.id = p.id; area.append(d); }
+    const meu = p.id === meuId;
+    const item = telaEntrada.get(p.id);
+    const stream = meu ? minhaTela : item?.stream;
+    const rodape = el("div", "rodape");
+
+    if (stream) {
+      let v = d.querySelector("video");
+      if (!v) {
+        v = el("video");
+        v.autoplay = true; v.playsInline = true;
+        v.muted = meu || mutados.has(p.id);
+        d.replaceChildren(v);
+      }
+      if (v.srcObject !== stream) { v.srcObject = stream; tocar(v); }
+      if (item) item.video = v;
+      rodape.append(el("span", "", meu ? `Sua tela · ${meusEspectadores.size} assistindo` : p.nick));
+      if (!meu) rodape.append(
+        botao(v.muted ? "Ativar som" : "Sem som", "", () => { v.muted = !v.muted; desenharTelas(); }),
+        botao("Fechar", "", () => assistir(p.id, false)));
+      rodape.append(botao("Tela cheia", "", () => (v.requestFullscreen || v.webkitEnterFullscreen)?.call(v)));
+      d.querySelector(".rodape")?.remove();
+      d.querySelector(".convite")?.remove();
+      d.append(rodape);
+    } else {
+      const convite = el("div", "convite");
+      convite.append(avatar(p), el("strong", "", p.nick + " está ao vivo"),
+        assistindo.has(p.id) ? botao("Carregando... (cancelar)", "sec", () => assistir(p.id, false))
+                             : botao("Assistir", "", () => assistir(p.id, true)));
+      d.replaceChildren(convite);
+    }
+  }
+  caixa.forEach(e => e.remove());
+  $("vazio").hidden = itens.length > 0;
+}
+
+// ---------- Barra de baixo ----------
+$("btnPessoas").onclick = () => { $("lateral").classList.toggle("aberto"); som("clique"); };
+$("telas").onclick = () => $("lateral").classList.remove("aberto");
+$("btnSons").onclick = () => {
+  comSons = !comSons;
+  $("btnSons").textContent = comSons ? "Sons: sim" : "Sons: não";
+  try { localStorage.setItem("sons", comSons ? "sim" : "nao"); } catch {}
+  ligarAudio(); som("clique");
+};
+
+$("btnSair").onclick = () => {
+  const outros = membros.filter(p => p.id !== meuId);
+  // quem segura a sala precisa escolher o próximo ADM
+  if (!hub || !outros.length) return sair();
+  $("listaSucessor").replaceChildren(...outros.sort((a, b) => b.admin - a.admin).map(p => {
+    const b = el("button", "linha");
+    b.append(avatar(p), el("span", "nome", p.nick));
+    if (p.admin) b.append(el("span", "tag adm", "ADM"));
+    b.onclick = () => {
+      if (!hub.passar(p.id)) return;
+      $("janela").hidden = true;
+      encerrado = true;
+      aviso("Saindo...", p.nick + " agora é ADM.", true);
+      setTimeout(() => { hub.fechar(); peer.destroy(); location.reload(); }, 900);
+    };
+    return b;
+  }));
+  $("janela").hidden = false;
+};
+$("btnCancelar").onclick = () => { $("janela").hidden = true; };
+
+function sair() {
+  if (hub && membros.length <= 1) try { localStorage.removeItem("central"); } catch {}
+  location.reload();
+}
+window.addEventListener("pagehide", () => { hub?.fechar(); peer?.destroy(); });
 
 // ---------- Gerador de senha ----------
 if (location.hash === "#senha") tela("gerador");
 window.addEventListener("hashchange", () => location.reload());
 $("btnGerar").onclick = async () => {
   const s = $("novaSenha").value;
-  $("saida").value = s.length < 10 ? "Use pelo menos 10 caracteres" : await gerarHash(s);
+  $("saida").value = s.length < 10 ? "Use pelo menos 10 caracteres" : await sha256(await derivarChave(s));
 };
 </script>
 </body>
